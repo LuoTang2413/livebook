@@ -1881,6 +1881,7 @@ button {
 .prose pre code {
   padding: 0;
   background: transparent;
+  color: inherit;
   font-size: inherit;
 }
 
