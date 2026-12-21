@@ -13,7 +13,7 @@ if [ -z "$title" ]; then
 fi
 
 # 标题里不能有换行，双引号与反斜杠按 YAML 规则转义
-if printf '%s' "$title" | grep -q $'\n'; then
+if [[ "$title" == *$'\n'* ]]; then
   echo "标题不能包含换行。"
   exit 1
 fi
