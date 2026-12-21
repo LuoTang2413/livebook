@@ -3,6 +3,10 @@
 一个长在文件夹里的发布站：内容是一篇篇可读的 Markdown，发布是一次普通的 `git push`。  
 提交进入 GitHub 的 `main` 分支后，Vercel 会自动构建并把新一期送上网页。
 
+- 线上地址：https://livebook-five.vercel.app
+- GitHub 仓库：https://github.com/LuoTang2413/livebook
+- 自动部署：Vercel 项目 `livebook` 已连接本仓库的 `main` 分支
+
 - 报纸 / 编辑部的视觉语言：纸张底色、油墨黑、朱橙、钴蓝、苔绿
 - 首页头版 + 封面期号、标签与关键词筛选、日 / 夜版切换
 - 归档页、关于页、404、RSS、站点地图、文章目录与阅读进度
@@ -71,65 +75,17 @@ npm run publish -- "添加：我的新更新"   # 提交全部改动并推送到
 `npm run publish` 会执行 `git add -A`、提交（没有改动则跳过）、推送当前分支。  
 推送到 `main` 后，Vercel 通常在 1 分钟内自动上线。
 
-## 首次发布：GitHub + Vercel
+## 自动部署（已配置）
 
-这个仓库目前已经包含完整站点与本地 Git 初始化步骤所需的文件；首次发布只需要完成一次认证与绑定，之后每次更新都只需要 `npm run publish`。
+当前仓库已经与 Vercel 项目 `livebook` 连接，生产分支为 `main`：
 
-### 1. 推到 GitHub
+- 站点：https://livebook-five.vercel.app
+- Vercel 项目：https://vercel.com/amisuer163coms-projects/livebook
+- GitHub 仓库：https://github.com/LuoTang2413/livebook
 
-先确认已登录 GitHub（本机 `gh` 的登录状态可用 `gh auth status` 查看）：
+每次运行 `npm run publish -- "更新说明"` 后，Vercel 会自动构建并上线，通常 1 分钟内生效。可在 Vercel 项目的 Deployments 页面查看进度与日志；构建失败时，上一个成功版本会继续在线服务。
 
-```bash
-gh auth login
-```
-
-方式 A：用 `gh` 直接创建仓库并推送（仓库名可换成你喜欢的，例如 `livebook`）：
-
-```bash
-gh repo create livebook --public --source=. --remote=origin --push
-```
-
-方式 B：在 https://github.com/new 新建空仓库，然后：
-
-```bash
-git remote add origin https://github.com/<你的用户名>/livebook.git
-git push -u origin main
-```
-
-仓库建好后，把地址填进 `site.config.mjs` 的 `github` 字段，页脚与关于页会自动出现仓库入口：
-
-```js
-github: 'https://github.com/<你的用户名>/livebook',
-```
-
-### 2. 绑定 Vercel
-
-在 https://vercel.com/new 导入刚才的 GitHub 仓库（推荐这种 Git 集成方式）：
-
-- Framework Preset：`Astro`（通常会被自动识别）
-- Build Command：`npm run build`
-- Output Directory：`dist`
-- Install Command：`npm install`
-- Root Directory：仓库根目录
-
-点击 Deploy 即可。首次导入后，Vercel 会为仓库安装 GitHub 集成：**以后每次推送到 `main`，都会自动触发一次生产部署**；向其他分支或 Pull Request 推送会得到预览地址。
-
-也可以用命令行完成首次部署（同样需要先登录）：
-
-```bash
-vercel login
-vercel --prod
-```
-
-如果希望把自定义域名作为 canonical / RSS 里的站点地址，在 Vercel 项目 Settings → Environment Variables 里加上：
-
-```
-SITE_URL=https://你的域名
-```
-
-不设置时，`site.config.mjs` 会自动读取 Vercel 提供的生产域名。
-
-### 3. 验证更新会同步上线
+验证自动部署：
 
 ```bash
 npm run new -- "上线后的第一期" "first-online-update"
@@ -137,7 +93,18 @@ npm run new -- "上线后的第一期" "first-online-update"
 npm run publish -- "验证自动部署"
 ```
 
-等待约 1 分钟，刷新线上首页应当看到这篇新文章；若没有出现，请到 Vercel 项目的 Deployments 页面查看本次构建日志。
+约 1 分钟后打开线上首页，应能看到新文章。
+
+### 换到新仓库时的首次绑定（备用）
+
+如果以后把站点迁到另一个 GitHub 仓库或 Vercel 项目：
+
+1. 新建 GitHub 仓库并推送当前分支：`git remote add origin https://github.com/<用户名>/livebook.git`，再执行 `git push -u origin main`；同时更新 `site.config.mjs` 里的 `github`。
+2. 在 https://vercel.com/new 导入该 GitHub 仓库（推荐这种 Git 集成方式），或运行 `vercel link` 后执行 `vercel git connect`。
+3. 构建设置：Framework Preset 选 `Astro`，Build Command 为 `npm run build`，Output Directory 为 `dist`，Install Command 为 `npm install`，Root Directory 为仓库根目录。
+4. 如果希望自定义域名作为 canonical / RSS 的站点地址，在 Vercel 项目 Settings → Environment Variables 里加上 `SITE_URL=https://你的域名`；不设置时，`site.config.mjs` 会自动读取 Vercel 提供的生产域名。
+
+> Vercel 账号下的 GitHub 登录连接需要能访问该仓库（并安装 Vercel GitHub App），否则项目无法连接仓库。
 
 ## 目录结构
 
@@ -183,6 +150,6 @@ livebook/
 
 - **`npm run publish` 提示没有配置 git 身份**：运行 `git config user.name "你的名字"` 和 `git config user.email "you@example.com"`。
 - **推送失败**：确认 `gh auth login` 或 GitHub 凭据已配置，且当前仓库有 `origin` 远程。
-- **推送成功但线上没更新**：确认推的是 `main` 分支；到 Vercel 项目确认 GitHub 集成已连接，并查看最新一次 Deployment 是否构建成功。
+- **推送成功但线上没更新**：确认推的是 `main` 分支；到 Vercel 项目 `livebook` 的 Settings → Git 确认已连接 `LuoTang2413/livebook`，并查看最新一次 Deployment 是否构建成功。
 - **文章没出现在线上**：检查 frontmatter 的 `draft` 是否为 `true`，以及 `date` 是否是合法日期。
 - **构建失败**：先运行 `npm run check` 与 `npm run build` 在本地复现错误；Vercel 构建失败时，上一个成功的生产版本会继续在线服务。
