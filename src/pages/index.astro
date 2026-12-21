@@ -23,74 +23,130 @@ const latestNo = issueNo(0, total);
 const latestAccent = latest ? accentOf(latest, 0) : 'ember';
 const latestYear = latest ? isoDate(latest.data.date).slice(0, 4) : '';
 const totalLabel = String(total).padStart(2, '0');
+const nextThree = posts.slice(1, 4);
+
+function splitTitle(title: string) {
+  const match = title.match(/^(.+?)[：:]\s*(.+)$/);
+  if (!match) return { deck: '', headline: title };
+  return { deck: match[1].trim(), headline: match[2].trim() };
+}
+
+const latestTitle = latest ? splitTitle(latest.data.title) : null;
+const latestTagLine = latest ? latest.data.tags.map((tag) => `#${tag}`).join(' ') : '';
+const latestCaption = latest
+  ? latest.data.tags.slice(0, 2).join(' · ') || '每一期，都是新的。'
+  : '';
 ---
 
 <BaseLayout description={siteConfig.description}>
   <section class="hero">
     <div class="wrap">
-      <div class="hero__grid">
+      <div class:list={['hero__grid', { 'hero__grid--solo': !latest }]}>
         <div class="hero__copy">
-          <p class="eyebrow reveal reveal--1">
-            <span class="eyebrow__line" aria-hidden="true"></span>
-            A LIVING SITE · 持续更新的发布站
+          <p class="section-kicker reveal reveal--1">
+            <span class="section-no">01</span> FRONT PAGE · 本期头版
           </p>
-          <h1 class="reveal reveal--2">
-            <span class="hero__line">把每一次更新，</span>
-            <span class="hero__line">印成<em>今天</em>的头版。</span>
-          </h1>
-          <span class="hero__star" aria-hidden="true">✦</span>
-          <p class="hero__lede reveal reveal--3">
-            「{siteConfig.name}」是一张会长大的网页。往这个文件夹里放一篇 Markdown，推送到 GitHub，Vercel 就会把新一期自动送到这里。
+
+          {
+            latest && latestTitle ? (
+              <>
+                <h1 class="hero__title reveal reveal--2">
+                  {latestTitle.deck && <span class="hero__deck">{latestTitle.deck}：</span>}
+                  <span class="hero__headline">{latestTitle.headline}</span>
+                </h1>
+                <p class="hero__lede reveal reveal--3">{latest.data.summary}</p>
+                <div class="hero__meta reveal reveal--3">
+                  <span class="hero__meta-issue">NO. {latestNo}</span>
+                  <span class="hero__meta-sep" aria-hidden="true">/</span>
+                  <time datetime={isoDate(latest.data.date)}>{displayDate(latest.data.date)}</time>
+                  <span class="hero__meta-sep" aria-hidden="true">/</span>
+                  <span>{readingMinutes(latest)} 分钟读完</span>
+                  {latestTagLine && <span class="hero__meta-tags">{latestTagLine}</span>}
+                </div>
+                <div class="hero__actions reveal reveal--4">
+                  <a class="btn btn--solid" href={postPath(latest)}>
+                    阅读本期 <span aria-hidden="true">↗</span>
+                  </a>
+                  <a class="btn btn--text" href="#updates">
+                    查看全部 {totalLabel} 期 <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </>
+            ) : (
+              <>
+                <h1 class="hero__title reveal reveal--2">
+                  <span class="hero__headline">把每一次更新，印成今天的头版。</span>
+                </h1>
+                <p class="hero__lede reveal reveal--3">{siteConfig.description}</p>
+                <div class="hero__actions reveal reveal--4">
+                  <a class="btn btn--solid" href="/archive/">查看归档 <span aria-hidden="true">↗</span></a>
+                  <a class="btn btn--text" href="/about/#flow">它如何生长 <span aria-hidden="true">→</span></a>
+                </div>
+              </>
+            )
+          }
+
+          <p class="hero__motto reveal reveal--4">
+            <span aria-hidden="true">✦</span> 把每一次更新，印成<em>今天</em>的头版。
           </p>
-          <div class="hero__actions reveal reveal--4">
-            <a class="btn btn--solid" href={latest ? postPath(latest) : '/archive/'}>
-              阅读最新一篇 <span aria-hidden="true">↗</span>
-            </a>
-            <a class="btn btn--text" href="/about/#flow">
-              它如何生长 <span aria-hidden="true">→</span>
-            </a>
-          </div>
         </div>
 
         {
           latest && (
-            <div class="hero__feature reveal reveal--3">
-              <a class="feature" href={postPath(latest)}>
-                <div class="feature__top">
-                  <span>本期头条 / COVER STORY</span>
-                  <time datetime={isoDate(latest.data.date)}>{displayDate(latest.data.date)}</time>
+            <div class="hero__stage reveal reveal--3">
+              <div class="hero__stage-top">
+                <a
+                  class="hero__cover-link"
+                  href={postPath(latest)}
+                  aria-label={`阅读本期：${latest.data.title}`}
+                >
+                  <div class="hero__cover">
+                    <Cover accent={latestAccent} index={latestNo} caption={latestCaption} />
+                  </div>
+                </a>
+
+                <div class="stamp" aria-hidden="true">
+                  <svg class="stamp__svg" viewBox="0 0 120 120">
+                    <defs>
+                      <path id="stamp-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
+                    </defs>
+                    <circle cx="60" cy="60" r="57" fill="#ff5a2e" />
+                    <text
+                      fill="#171614"
+                      font-family="DM Mono, monospace"
+                      font-size="9"
+                      letter-spacing="1.55"
+                    >
+                      <textPath href="#stamp-path">LIVEBOOK · NEW EDITION · EVERY UPDATE · </textPath>
+                    </text>
+                  </svg>
+                  <span class="stamp__core">新<br />刊</span>
                 </div>
-
-                <div class="feature__cover">
-                  <Cover accent={latestAccent} index={latestNo} />
-                </div>
-
-                <h2>{latest.data.title}</h2>
-                <p>{latest.data.summary}</p>
-
-                <div class="feature__foot">
-                  <span class="feature__meta">NO. {latestNo} · {readingMinutes(latest)} 分钟读完</span>
-                  <span class="feature__cta">阅读本期 <span aria-hidden="true">↗</span></span>
-                </div>
-              </a>
-
-              <div class="stamp" aria-hidden="true">
-                <svg class="stamp__svg" viewBox="0 0 120 120">
-                  <defs>
-                    <path id="stamp-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
-                  </defs>
-                  <circle cx="60" cy="60" r="57" fill="#ff5a2e" />
-                  <text
-                    fill="#171614"
-                    font-family="DM Mono, monospace"
-                    font-size="9"
-                    letter-spacing="1.55"
-                  >
-                    <textPath href="#stamp-path">LIVEBOOK · NEW EDITION · EVERY UPDATE · </textPath>
-                  </text>
-                </svg>
-                <span class="stamp__core">新<br />刊</span>
               </div>
+
+              {
+                nextThree.length > 0 && (
+                  <aside class="hero__rail" aria-label="接下来几期">
+                    <div class="hero__rail-head">
+                      <span>接下来 / NEXT</span>
+                      <a href="#updates">全部 {totalLabel} 期 →</a>
+                    </div>
+                    <ol class="hero__rail-list">
+                      {nextThree.map((post, i) => (
+                        <li class="hero__rail-item">
+                          <a href={postPath(post)}>
+                            <span class="hero__rail-no">{issueNo(i + 1, total)}</span>
+                            <span class="hero__rail-title">{post.data.title}</span>
+                            <span class="hero__rail-meta">
+                              {displayMonthDay(post.data.date)} · {readingMinutes(post)} 分钟
+                            </span>
+                          </a>
+                        </li>
+                      ))}
+                    </ol>
+                  </aside>
+                )
+              }
             </div>
           )
         }
@@ -124,7 +180,7 @@ const totalLabel = String(total).padStart(2, '0');
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="section-kicker"><span class="section-no">02</span> THE INDEX · 全部更新</p>
+          <p class="section-kicker"><span class="section-no">02</span> THE INDEX · 全部 {totalLabel} 期</p>
           <h2>更新<span class="accent-word">索引</span><span class="accent-dot">.</span></h2>
         </div>
         <p class="section-head__note">

@@ -38,6 +38,7 @@ const newer = index > 0 ? posts[index - 1] : null;
 const older = index < posts.length - 1 ? posts[index + 1] : null;
 const no = issueNo(index, total);
 const accent = accentOf(post, index);
+const coverCaption = tags.slice(0, 2).join(' · ') || '每一期，都是新的。';
 const toc = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 ---
 
@@ -67,7 +68,7 @@ const toc = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 
       </header>
 
       <div class="article-cover">
-        <Cover accent={accent} index={no} wide />
+        <Cover accent={accent} index={no} wide caption={coverCaption} />
       </div>
 
       <div class="article-grid">

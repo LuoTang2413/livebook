@@ -21,6 +21,7 @@ const { title, summary, tags, date } = post.data;
 const url = postPath(post);
 const no = issueNo(index, total);
 const accent = accentOf(post, index);
+const caption = tags.slice(0, 2).join(' · ') || '每一期，都是新的。';
 const search = [title, summary, ...tags, isoDate(date)].join(' ').toLowerCase();
 ---
 
@@ -31,7 +32,7 @@ const search = [title, summary, ...tags, isoDate(date)].join(' ').toLowerCase();
   data-search={search}
 >
   <a class="post-card__cover" href={url} tabindex="-1" aria-hidden="true">
-    <Cover accent={accent} index={no} />
+    <Cover accent={accent} index={no} caption={caption} />
   </a>
 
   <div class="post-card__meta">

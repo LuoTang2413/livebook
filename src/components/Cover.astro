@@ -3,10 +3,17 @@ interface Props {
   accent?: 'ink' | 'ember' | 'cobalt' | 'moss';
   index?: string | number;
   wide?: boolean;
+  caption?: string;
   class?: string;
 }
 
-const { accent = 'ink', index = '00', wide = false, class: className = '' } = Astro.props;
+const {
+  accent = 'ink',
+  index = '00',
+  wide = false,
+  caption = '每一期，都是新的。',
+  class: className = '',
+} = Astro.props;
 const no = String(index).padStart(2, '0');
 ---
 
@@ -28,7 +35,7 @@ const no = String(index).padStart(2, '0');
 
   <span class="cover__num">{no}</span>
   <span class="cover__word">LIVEBOOK</span>
-  <span class="cover__caption">每一期，都是新的。</span>
+  <span class="cover__caption">{caption}</span>
 
   <div class="cover__bars"><i></i><i></i><i></i><i></i></div>
 </div>
