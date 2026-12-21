@@ -1,0 +1,289 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Cover from '../components/Cover.astro';
+import PostCard from '../components/PostCard.astro';
+import { siteConfig } from '../../site.config.mjs';
+import {
+  accentOf,
+  displayDate,
+  displayMonthDay,
+  getPublishedPosts,
+  isoDate,
+  issueNo,
+  postPath,
+  readingMinutes,
+  uniqueTags,
+} from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const total = posts.length;
+const tags = uniqueTags(posts);
+const latest = posts[0] ?? null;
+const latestNo = issueNo(0, total);
+const latestAccent = latest ? accentOf(latest, 0) : 'ember';
+const latestYear = latest ? isoDate(latest.data.date).slice(0, 4) : '';
+const totalLabel = String(total).padStart(2, '0');
+---
+
+<BaseLayout description={siteConfig.description}>
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow reveal reveal--1">
+            <span class="eyebrow__line" aria-hidden="true"></span>
+            A LIVING SITE · 持续更新的发布站
+          </p>
+          <h1 class="reveal reveal--2">
+            <span class="hero__line">把每一次更新，</span>
+            <span class="hero__line">印成<em>今天</em>的头版。</span>
+          </h1>
+          <span class="hero__star" aria-hidden="true">✦</span>
+          <p class="hero__lede reveal reveal--3">
+            「{siteConfig.name}」是一张会长大的网页。往这个文件夹里放一篇 Markdown，推送到 GitHub，Vercel 就会把新一期自动送到这里。
+          </p>
+          <div class="hero__actions reveal reveal--4">
+            <a class="btn btn--solid" href={latest ? postPath(latest) : '/archive/'}>
+              阅读最新一篇 <span aria-hidden="true">↗</span>
+            </a>
+            <a class="btn btn--text" href="/about/#flow">
+              它如何生长 <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        {
+          latest && (
+            <div class="hero__feature reveal reveal--3">
+              <a class="feature" href={postPath(latest)}>
+                <div class="feature__top">
+                  <span>本期头条 / COVER STORY</span>
+                  <time datetime={isoDate(latest.data.date)}>{displayDate(latest.data.date)}</time>
+                </div>
+
+                <div class="feature__cover">
+                  <Cover accent={latestAccent} index={latestNo} />
+                </div>
+
+                <h2>{latest.data.title}</h2>
+                <p>{latest.data.summary}</p>
+
+                <div class="feature__foot">
+                  <span class="feature__meta">NO. {latestNo} · {readingMinutes(latest)} 分钟读完</span>
+                  <span class="feature__cta">阅读本期 <span aria-hidden="true">↗</span></span>
+                </div>
+              </a>
+
+              <div class="stamp" aria-hidden="true">
+                <svg class="stamp__svg" viewBox="0 0 120 120">
+                  <defs>
+                    <path id="stamp-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
+                  </defs>
+                  <circle cx="60" cy="60" r="57" fill="#ff5a2e" />
+                  <text
+                    fill="#171614"
+                    font-family="DM Mono, monospace"
+                    font-size="9"
+                    letter-spacing="1.55"
+                  >
+                    <textPath href="#stamp-path">LIVEBOOK · NEW EDITION · EVERY UPDATE · </textPath>
+                  </text>
+                </svg>
+                <span class="stamp__core">新<br />刊</span>
+              </div>
+            </div>
+          )
+        }
+      </div>
+
+      <dl class="ledger">
+        <div class="ledger__item">
+          <dt>已发布</dt>
+          <dd><span class="ledger__big">{totalLabel}</span><small>篇</small></dd>
+        </div>
+        <div class="ledger__item">
+          <dt>主题</dt>
+          <dd><span class="ledger__big">{String(tags.length).padStart(2, '0')}</span><small>个</small></dd>
+        </div>
+        <div class="ledger__item">
+          <dt>最近更新</dt>
+          <dd>
+            <span class="ledger__big ledger__big--date">{latest ? displayMonthDay(latest.data.date) : '—'}</span>
+            <small>{latestYear}</small>
+          </dd>
+        </div>
+        <div class="ledger__item">
+          <dt>发布方式</dt>
+          <dd><span class="ledger__big ledger__big--auto">AUTO</span><small>git push → live</small></dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="updates">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker"><span class="section-no">02</span> THE INDEX · 全部更新</p>
+          <h2>更新<span class="accent-word">索引</span><span class="accent-dot">.</span></h2>
+        </div>
+        <p class="section-head__note">
+          没有按主题分类的迷宫，只有一条时间线。用标签筛选，或者直接搜索你记得的那个词。
+        </p>
+      </div>
+
+      <div class="filters">
+        <div class="chips" role="group" aria-label="按主题筛选">
+          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">
+            全部 <span>{total}</span>
+          </button>
+          {
+            tags.map((tag) => (
+              <button type="button" class="chip" data-filter={tag.name} aria-pressed="false">
+                {tag.name} <span>{tag.count}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <label class="search">
+          <span class="sr-only">搜索更新</span>
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"></circle>
+            <path d="M13 13L18 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"></path>
+          </svg>
+          <input
+            type="search"
+            placeholder="搜索标题、摘要或标签…"
+            data-search-input
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </label>
+      </div>
+
+      <p class="result-line" aria-live="polite">
+        显示 <span data-result-count>{totalLabel}</span> / {totalLabel} 期
+      </p>
+
+      {
+        posts.length > 0 ? (
+          <div class="post-grid" data-post-grid>
+            {posts.map((post, index) => (
+              <PostCard post={post} index={index} total={total} />
+            ))}
+          </div>
+        ) : (
+          <div class="empty-state">
+            <p class="empty-state__mark" aria-hidden="true">∅</p>
+            <h3>还没有任何一期。</h3>
+            <p>在 content/posts/ 里放下第一篇 Markdown，这里就会长出新的头版。</p>
+          </div>
+        )
+      }
+
+      <div class="empty-state" data-empty hidden>
+        <p class="empty-state__mark" aria-hidden="true">∅</p>
+        <h3>这一期还没印出来。</h3>
+        <p>换一个关键词，或者回到「全部」看看。</p>
+        <button type="button" class="btn btn--ghost" data-filter-reset>清除筛选</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="process">
+    <div class="wrap">
+      <div class="process__head">
+        <div>
+          <p class="section-kicker section-kicker--light">
+            <span class="section-no">03</span> HOW IT GROWS · 如何更新
+          </p>
+          <h2>从空白文档，<br />到今天的头版。</h2>
+        </div>
+        <p class="process__note">
+          不需要后台，也不需要手动上传。写、推、上线，三步之外的事情都交给流水线。
+        </p>
+      </div>
+
+      <ol class="steps">
+        <li class="step">
+          <span class="step__no" aria-hidden="true">01</span>
+          <h3>写</h3>
+          <p>在 <code>content/posts/</code> 新建一篇 Markdown，填好标题、日期和摘要。</p>
+        </li>
+        <li class="step">
+          <span class="step__no" aria-hidden="true">02</span>
+          <h3>推</h3>
+          <p>运行 <code>npm run publish -- "更新说明"</code>，自动完成提交并推送到 GitHub。</p>
+        </li>
+        <li class="step">
+          <span class="step__no" aria-hidden="true">03</span>
+          <h3>上线</h3>
+          <p>Vercel 监听到 <code>main</code> 分支的新提交，自动重建，新一期就出现在这里。</p>
+        </li>
+      </ol>
+
+      <div class="process__foot">
+        <a class="link-light" href="/about/#flow">查看完整发布说明 <span aria-hidden="true">↗</span></a>
+        <span class="process__sig">WRITE · PUSH · LIVE</span>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-card]'));
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
+  const countEl = document.querySelector<HTMLElement>('[data-result-count]');
+  const emptyEl = document.querySelector<HTMLElement>('[data-empty]');
+  const resetEl = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
+  const gridEl = document.querySelector<HTMLElement>('[data-post-grid]');
+
+  let activeTag = 'all';
+
+  function applyFilters() {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+    const terms = query.split(/\s+/).filter(Boolean);
+    let shown = 0;
+
+    for (const card of cards) {
+      const tags = (card.dataset.tags ?? '').split('|').filter(Boolean);
+      const haystack = card.dataset.search ?? '';
+      const matchTag = activeTag === 'all' || tags.includes(activeTag);
+      const matchQuery = terms.every((term) => haystack.includes(term));
+      const visible = matchTag && matchQuery;
+      card.hidden = !visible;
+      if (visible) shown += 1;
+    }
+
+    if (countEl) countEl.textContent = String(shown).padStart(2, '0');
+    if (emptyEl) emptyEl.hidden = shown !== 0 || cards.length === 0;
+    if (gridEl) gridEl.hidden = cards.length === 0;
+  }
+
+  function setActiveChip(tag: string) {
+    activeTag = tag;
+    for (const chip of chips) {
+      const active = chip.dataset.filter === tag;
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', String(active));
+    }
+  }
+
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
+      setActiveChip(chip.dataset.filter ?? 'all');
+      applyFilters();
+    });
+  }
+
+  searchInput?.addEventListener('input', applyFilters);
+
+  resetEl?.addEventListener('click', () => {
+    if (searchInput) searchInput.value = '';
+    setActiveChip('all');
+    applyFilters();
+    searchInput?.focus();
+  });
+</script>

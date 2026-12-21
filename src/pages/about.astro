@@ -1,0 +1,195 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { siteConfig } from '../../site.config.mjs';
+import { getPublishedPosts, uniqueTags } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const tags = uniqueTags(posts);
+---
+
+<BaseLayout title="关于" description="活页是什么、如何持续更新，以及它由什么构成。">
+  <section class="page-intro">
+    <div class="wrap">
+      <p class="eyebrow">
+        <span class="eyebrow__line" aria-hidden="true"></span>
+        ABOUT · 关于这张活页
+      </p>
+      <h1>一张<span class="accent-word">会长大</span>的网页<span class="accent-dot">。</span></h1>
+      <p class="page-intro__lede">
+        {siteConfig.name}（{siteConfig.nameEn}）是一个长在文件夹里的发布站：内容是可读的 Markdown，发布是一次普通的 git push，网站自己会随着文件夹一起更新。
+      </p>
+      <div class="page-intro__stats">
+        <span><strong>{String(posts.length).padStart(2, '0')}</strong> 期已发布</span>
+        <span><strong>{String(tags.length).padStart(2, '0')}</strong> 个主题</span>
+        <span><strong>0</strong> 个需要维护的后台</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap about">
+    <section class="principles" aria-label="三条规矩">
+      <article class="principle">
+        <span class="principle__no" aria-hidden="true">01</span>
+        <h2>内容就是文件</h2>
+        <p>每一期都是 <code>content/posts/</code> 里的一篇 Markdown。没有数据库，没有登录后台；备份网站，就是复制整个文件夹。</p>
+        <span class="principle__meta">MARKDOWN FIRST</span>
+      </article>
+      <article class="principle">
+        <span class="principle__no" aria-hidden="true">02</span>
+        <h2>推送就是发布</h2>
+        <p>提交进入 GitHub 的 <code>main</code> 分支，Vercel 自动构建并上线。写作之外的事情，都交给流水线。</p>
+        <span class="principle__meta">PUSH TO LIVE</span>
+      </article>
+      <article class="principle">
+        <span class="principle__no" aria-hidden="true">03</span>
+        <h2>每一期都可回溯</h2>
+        <p>每次更新都有一次 commit 记录。改坏了能回退，想看看上个月写了什么，翻归档或者翻 Git 历史都可以。</p>
+        <span class="principle__meta">ALWAYS IN HISTORY</span>
+      </article>
+    </section>
+
+    <section class="about-block" id="flow">
+      <div class="about-block__intro">
+        <p class="section-kicker"><span class="section-no">01</span> THE FLOW · 发布流程</p>
+        <h2>三次点击，<br />或者一行命令。</h2>
+        <p>不需要重新部署，也不需要手动上传文件。你在本地保存的改动，只要进入 GitHub，就会自动成为线上最新的版面。</p>
+      </div>
+
+      <div class="about-block__content">
+        <ol class="flow-list">
+          <li>
+            <span class="flow-list__no">01</span>
+            <div>
+              <h3>写下一期</h3>
+              <p>在 <code>content/posts/</code> 新建一个 <code>.md</code> 文件，写好标题、日期和摘要。也可以用 <code>npm run new -- "标题"</code> 生成模板。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-list__no">02</span>
+            <div>
+              <h3>本地预览</h3>
+              <p>运行 <code>npm run dev</code>，一边写一边看版式。草稿可以标上 <code>draft: true</code>，不会被构建到线上。</p>
+            </div>
+          </li>
+          <li>
+            <span class="flow-list__no">03</span>
+            <div>
+              <h3>推送上线</h3>
+              <p>运行 <code>npm run publish -- "更新说明"</code>。脚本会提交全部改动并推送，Vercel 随即开始构建，通常一分钟内生效。</p>
+            </div>
+          </li>
+        </ol>
+
+        <pre class="code-card" aria-label="常用命令"><code><span class="code-card__comment"># 新建一篇（可选）</span>
+npm run new -- "我的新更新" "my-update"
+
+<span class="code-card__comment"># 本地预览</span>
+npm run dev
+
+<span class="code-card__comment"># 推送并上线</span>
+npm run publish -- "添加我的新更新"</code></pre>
+      </div>
+    </section>
+
+    <section class="about-block" id="map">
+      <div class="about-block__intro">
+        <p class="section-kicker"><span class="section-no">02</span> THE MAP · 文件夹地图</p>
+        <h2>所有东西，<br />都在看得见的地方。</h2>
+        <p>内容、版式、配置在同一个仓库里，却彼此独立。写新文章不必懂代码，改样式也不会碰到正文。</p>
+      </div>
+
+      <div class="about-block__content about-block__content--cards">
+        <div class="file-card">
+          <div class="file-card__head"><span>目录结构</span><span>PROJECT</span></div>
+          <pre><code>livebook/
+├── content/posts/      ← 写在这里
+├── public/             ← 图标与图片
+├── scripts/            ← 新建与发布脚本
+├── src/
+│   ├── components/     ← 页头、封面、卡片
+│   ├── layouts/        ← 页面骨架
+│   ├── pages/          ← 首页 / 归档 / 文章
+│   └── styles/         ← 全局版式
+├── site.config.mjs     ← 站点名字与作者
+└── astro.config.mjs    ← 构建配置</code></pre>
+        </div>
+        <div class="file-card">
+          <div class="file-card__head"><span>一篇更新的开头</span><span>FRONTMATTER</span></div>
+          <pre><code>---
+title: "今天想记下的一件事"
+summary: "一句话说清这一期写了什么。"
+date: 2026-12-22
+tags: ["随笔", "日常"]
+accent: "moss"   # ember / cobalt / moss / ink
+pinned: false
+draft: false
+---
+
+正文从这里开始……</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="about-block" id="stack">
+      <div class="about-block__intro">
+        <p class="section-kicker"><span class="section-no">03</span> THE STACK · 技术底色</p>
+        <h2>很薄的一层，<br />刚刚好够用。</h2>
+        <p>没有数据库，没有常驻服务器，没有前端框架运行时。整站构建成静态文件，由 CDN 送到访问者面前。</p>
+      </div>
+
+      <div class="about-block__content">
+        <ul class="stack-list">
+          <li>
+            <span class="stack-list__no">01</span>
+            <div>
+              <h3>Astro</h3>
+              <p>把 Markdown 渲染成静态页面，自动生成 RSS 与站点地图。打开页面不需要等待 JavaScript 加载。</p>
+            </div>
+            <span class="stack-list__tag">STATIC HTML</span>
+          </li>
+          <li>
+            <span class="stack-list__no">02</span>
+            <div>
+              <h3>GitHub</h3>
+              <p>保存全部内容与代码，记录每一次更新。任何一次改动都可以查看、对比、回退。</p>
+            </div>
+            <span class="stack-list__tag">VERSIONED</span>
+          </li>
+          <li>
+            <span class="stack-list__no">03</span>
+            <div>
+              <h3>Vercel</h3>
+              <p>监听仓库的 main 分支，每次推送自动构建并发布；构建失败时，上一个线上版本会继续服务。</p>
+            </div>
+            <span class="stack-list__tag">AUTO DEPLOY</span>
+          </li>
+          <li>
+            <span class="stack-list__no">04</span>
+            <div>
+              <h3>字体与版式</h3>
+              <p>Instrument Serif 与 DM Mono 随站点打包，中文使用系统宋体与苹方；纸张、油墨与印刷橙都写在 CSS 变量里。</p>
+            </div>
+            <span class="stack-list__tag">NO TRACKERS</span>
+          </li>
+        </ul>
+
+        {
+          siteConfig.github && (
+            <a class="btn btn--solid about__repo" href={siteConfig.github} target="_blank" rel="noopener">
+              在 GitHub 上看源码 <span aria-hidden="true">↗</span>
+            </a>
+          )
+        }
+      </div>
+    </section>
+
+    <section class="about-cta">
+      <p class="eyebrow">READY WHEN YOU ARE</p>
+      <h2>下一期，<br />从新建一个空白文件开始。</h2>
+      <div class="about-cta__actions">
+        <a class="btn btn--solid" href="/#updates">翻翻已出的几期 <span aria-hidden="true">↗</span></a>
+        <a class="btn btn--text" href="/rss.xml" target="_blank" rel="noopener">用 RSS 追更 <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

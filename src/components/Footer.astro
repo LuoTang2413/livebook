@@ -1,0 +1,61 @@
+---
+import { siteConfig } from '../../site.config.mjs';
+
+const year = new Date().getFullYear();
+const printedAt = new Intl.DateTimeFormat('zh-CN', {
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hour12: false,
+  timeZone: 'Asia/Shanghai',
+}).format(new Date());
+---
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="site-foot__main">
+      <div class="site-foot__brand">
+        <a class="brand brand--foot" href="/" aria-label="回到首页">
+          <span class="brand__mark">{siteConfig.name}</span>
+          <span class="brand__en">{siteConfig.nameEn}</span>
+        </a>
+        <p>{siteConfig.tagline}。写于文件夹，活在网页上。</p>
+        <p class="site-foot__stamp">本期付印于 {printedAt}（北京时间）</p>
+      </div>
+
+      <div class="site-foot__cols">
+        <div class="site-foot__col">
+          <h4>读</h4>
+          <a href="/">全部更新</a>
+          <a href="/archive/">归档</a>
+          <a href="/rss.xml" target="_blank" rel="noopener">RSS 订阅 ↗</a>
+        </div>
+        <div class="site-foot__col">
+          <h4>写</h4>
+          <a href="/about/#flow">如何更新</a>
+          <a href="/about/#map">文件夹地图</a>
+          <a href="/about/#stack">技术底色</a>
+        </div>
+        <div class="site-foot__col">
+          <h4>建</h4>
+          {
+            siteConfig.github ? (
+              <a href={siteConfig.github} target="_blank" rel="noopener">GitHub 仓库 ↗</a>
+            ) : (
+              <span>GitHub</span>
+            )
+          }
+          <span>Vercel</span>
+          <span>Astro</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="site-foot__bar">
+      <span>© {year} {siteConfig.name} {siteConfig.nameEn}</span>
+      <span>每一次更新，都会变成新的一期。</span>
+    </div>
+  </div>
+</footer>

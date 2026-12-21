@@ -1,0 +1,16 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# local env and Vercel link
+.vercel
+.env
+.env.*
+!.env.example
+
+# editors and OS
+.DS_Store
+*.log

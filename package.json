@@ -1,0 +1,30 @@
+{
+  "name": "livebook",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "活页 Livebook — 一个长在文件夹里的发布站",
+  "scripts": {
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "new": "bash scripts/new-post.sh",
+    "publish": "bash scripts/publish.sh"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/instrument-serif": "^5.3.1",
+    "astro": "^5.18.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.4",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

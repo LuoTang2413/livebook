@@ -1,0 +1,170 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Cover from '../../components/Cover.astro';
+import { siteConfig } from '../../../site.config.mjs';
+import {
+  accentOf,
+  displayDate,
+  displayDateCn,
+  getPublishedPosts,
+  isoDate,
+  issueNo,
+  postPath,
+  readingMinutes,
+  type Post,
+} from '../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { id: post.id },
+    props: { post, index, total: posts.length },
+  }));
+}
+
+interface Props {
+  post: Post;
+  index: number;
+  total: number;
+}
+
+const { post, index, total } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, summary, date, tags } = post.data;
+
+const posts = await getPublishedPosts();
+const newer = index > 0 ? posts[index - 1] : null;
+const older = index < posts.length - 1 ? posts[index + 1] : null;
+const no = issueNo(index, total);
+const accent = accentOf(post, index);
+const toc = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
+---
+
+<BaseLayout title={title} description={summary} type="article">
+  <article class="article" data-article>
+    <div class="wrap">
+      <a class="back-link" href="/#updates"><span aria-hidden="true">←</span> 返回更新索引</a>
+
+      <header class="article-head">
+        <div class="article-meta">
+          <span class="article-meta__no">NO. {no}</span>
+          <span class="article-meta__sep" aria-hidden="true">/</span>
+          <time datetime={isoDate(date)}>{displayDate(date)}</time>
+          <span class="article-meta__sep" aria-hidden="true">/</span>
+          <span>{readingMinutes(post)} 分钟读完</span>
+        </div>
+        <h1>{title}</h1>
+        <p class="article-standfirst">{summary}</p>
+        <div class="article-byline">
+          <span class="article-byline__mark" aria-hidden="true">✦</span>
+          <span>{siteConfig.author}</span>
+          <span class="article-byline__sep" aria-hidden="true">·</span>
+          <span>{displayDateCn(date)}</span>
+          <span class="article-byline__sep" aria-hidden="true">·</span>
+          <span>第 {no} 期</span>
+        </div>
+      </header>
+
+      <div class="article-cover">
+        <Cover accent={accent} index={no} wide />
+      </div>
+
+      <div class="article-grid">
+        <aside class="article-toc">
+          <p class="article-toc__label">本页目录 <span>INDEX</span></p>
+          {
+            toc.length > 0 ? (
+              <nav aria-label="本页目录">
+                {toc.map((heading) => (
+                  <a
+                    href={`#${heading.slug}`}
+                    class:list={['toc-link', `toc-link--h${heading.depth}`]}
+                  >
+                    {heading.text}
+                  </a>
+                ))}
+              </nav>
+            ) : (
+              <p class="article-toc__empty">这一期没有小标题，一口气读完吧。</p>
+            )
+          }
+          <div class="article-toc__foot">
+            <span>ISSUE</span>
+            <strong>NO. {no}</strong>
+            <span>{displayDate(date)}</span>
+          </div>
+        </aside>
+
+        <div class="article-main">
+          <div class="prose">
+            <Content />
+          </div>
+
+          <footer class="article-end">
+            <div class="article-end__mark" aria-hidden="true">✦</div>
+            <p>本期完 · {displayDateCn(date)}</p>
+            <ul class="tag-list" aria-label="标签">
+              {tags.map((tag) => <li class="tag">{tag}</li>)}
+            </ul>
+          </footer>
+        </div>
+      </div>
+
+      <nav class="article-nav" aria-label="相邻更新">
+        {
+          newer && (
+            <a class="article-nav__item" href={postPath(newer)}>
+              <span>← 更新的一篇</span>
+              <strong>{newer.data.title}</strong>
+            </a>
+          )
+        }
+        {
+          older && (
+            <a class="article-nav__item article-nav__item--next" href={postPath(older)}>
+              <span>更早的一篇 →</span>
+              <strong>{older.data.title}</strong>
+            </a>
+          )
+        }
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<script>
+  // 目录高亮：滚动时标记当前阅读的小节
+  const tocLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('.toc-link'));
+  const targets = tocLinks
+    .map((link) => ({
+      link,
+      heading: document.getElementById(decodeURIComponent(link.hash.slice(1))),
+    }))
+    .filter((item): item is { link: HTMLAnchorElement; heading: HTMLElement } => Boolean(item.heading));
+
+  if (targets.length > 0) {
+    let ticking = false;
+    const syncToc = () => {
+      let current = targets[0];
+      for (const item of targets) {
+        if (item.heading.getBoundingClientRect().top <= 170) current = item;
+      }
+      for (const item of targets) {
+        item.link.classList.toggle('is-active', item === current);
+        if (item === current) item.link.setAttribute('aria-current', 'true');
+        else item.link.removeAttribute('aria-current');
+      }
+      ticking = false;
+    };
+    const requestSync = () => {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(syncToc);
+      }
+    };
+    window.addEventListener('scroll', requestSync, { passive: true });
+    window.addEventListener('resize', requestSync);
+    syncToc();
+  }
+</script>

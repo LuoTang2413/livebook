@@ -1,0 +1,55 @@
+---
+import Cover from './Cover.astro';
+import {
+  accentOf,
+  displayMonthDay,
+  isoDate,
+  issueNo,
+  postPath,
+  readingMinutes,
+  type Post,
+} from '../lib/posts';
+
+interface Props {
+  post: Post;
+  index: number;
+  total: number;
+}
+
+const { post, index, total } = Astro.props;
+const { title, summary, tags, date } = post.data;
+const url = postPath(post);
+const no = issueNo(index, total);
+const accent = accentOf(post, index);
+const search = [title, summary, ...tags, isoDate(date)].join(' ').toLowerCase();
+---
+
+<article
+  class="post-card"
+  data-post-card
+  data-tags={tags.join('|')}
+  data-search={search}
+>
+  <a class="post-card__cover" href={url} tabindex="-1" aria-hidden="true">
+    <Cover accent={accent} index={no} />
+  </a>
+
+  <div class="post-card__meta">
+    <span class="post-card__no">NO. {no}</span>
+    <time datetime={isoDate(date)}>{displayMonthDay(date)}</time>
+    <span class="post-card__sep" aria-hidden="true">/</span>
+    <span>{readingMinutes(post)} 分钟</span>
+  </div>
+
+  <h3 class="post-card__title">
+    <a href={url}>{title}</a>
+  </h3>
+  <p class="post-card__summary">{summary}</p>
+
+  <div class="post-card__foot">
+    <ul class="tag-list" aria-label="标签">
+      {tags.map((tag) => <li class="tag">{tag}</li>)}
+    </ul>
+    <span class="read-more" aria-hidden="true">阅读 <span>↗</span></span>
+  </div>
+</article>

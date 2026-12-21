@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  displayDate,
+  getPublishedPosts,
+  isoDate,
+  postPath,
+  readingMinutes,
+  type Post,
+} from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const totalLabel = String(posts.length).padStart(2, '0');
+
+const yearMap = new Map<string, Post[]>();
+posts.forEach((post) => {
+  const year = isoDate(post.data.date).slice(0, 4);
+  const list = yearMap.get(year) ?? [];
+  list.push(post);
+  yearMap.set(year, list);
+});
+const years = [...yearMap.entries()].sort((a, b) => Number(b[0]) - Number(a[0]));
+---
+
+<BaseLayout title="归档" description="活页的全部更新，按年份整理。">
+  <section class="page-intro">
+    <div class="wrap">
+      <p class="eyebrow">
+        <span class="eyebrow__line" aria-hidden="true"></span>
+        ARCHIVE · 全部更新
+      </p>
+      <h1>归档<span class="accent-dot">.</span></h1>
+      <p class="page-intro__lede">
+        这里没有过期内容。每一期都按时间收好，共 {totalLabel} 篇；新的在上面，旧的也不会被冲走。
+      </p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    {
+      years.length > 0 ? (
+        <div class="archive">
+          {years.map(([year, entries]) => (
+            <section class="archive__year" aria-label={`${year} 年`}>
+              <div class="archive__year-head">
+                <h2>{year}</h2>
+                <p>{String(entries.length).padStart(2, '0')} 篇更新</p>
+              </div>
+              <ol class="archive__list">
+                {entries.map((post) => (
+                  <li>
+                    <a href={postPath(post)}>
+                      <time datetime={isoDate(post.data.date)}>{displayDate(post.data.date).slice(5)}</time>
+                      <span class="archive__title">{post.data.title}</span>
+                      <span class="archive__tags">
+                        {post.data.tags.map((tag) => <span>{tag}</span>)}
+                      </span>
+                      <span class="archive__time">{readingMinutes(post)} 分钟</span>
+                      <span class="archive__arrow" aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      ) : (
+        <div class="empty-state archive__empty">
+          <p class="empty-state__mark" aria-hidden="true">∅</p>
+          <h3>归档还是空的。</h3>
+          <p>去 content/posts/ 里放下第一篇 Markdown 吧。</p>
+        </div>
+      )
+    }
+  </div>
+</BaseLayout>

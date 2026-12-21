@@ -1,0 +1,66 @@
+---
+import { siteConfig } from '../../site.config.mjs';
+import { getPublishedPosts, postPath } from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const tickerPosts = posts.slice(0, 4);
+const path = Astro.url.pathname;
+
+const links = [
+  { href: '/', label: '更新', active: path === '/' || path.startsWith('/posts') },
+  { href: '/archive/', label: '归档', active: path.startsWith('/archive') },
+  { href: '/about/', label: '关于', active: path.startsWith('/about') },
+];
+---
+
+<header class="site-head">
+  <div class="ticker" aria-label="最新更新">
+    <span class="ticker__tag"><i class="ticker__pulse" aria-hidden="true"></i>LIVE</span>
+    <div class="ticker__viewport">
+      <div class="ticker__track">
+        {
+          [...tickerPosts, ...tickerPosts].map((post, index) => (
+            <a
+              href={postPath(post)}
+              class="ticker__item"
+              tabindex={index >= tickerPosts.length ? -1 : undefined}
+              aria-hidden={index >= tickerPosts.length ? 'true' : undefined}
+            >
+              <span class="ticker__title">{post.data.title}</span>
+              <span class="ticker__star" aria-hidden="true">✦</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+    <span class="ticker__meta">共 {posts.length} 期 · {siteConfig.edition}</span>
+  </div>
+
+  <div class="wrap masthead">
+    <a class="brand" href="/" aria-label={`${siteConfig.name} ${siteConfig.nameEn} 首页`}>
+      <span class="brand__mark">{siteConfig.name}</span>
+      <span class="brand__sub">
+        <span class="brand__en">{siteConfig.nameEn}</span>
+        <span>持续更新 · EST. {siteConfig.founded}</span>
+      </span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      {
+        links.map((link) => (
+          <a href={link.href} class:list={['nav__link', { 'is-active': link.active }]} aria-current={link.active ? 'page' : undefined}>
+            {link.label}
+          </a>
+        ))
+      }
+      <a class="nav__link nav__link--rss" href="/rss.xml" target="_blank" rel="noopener">
+        RSS <span aria-hidden="true">↗</span>
+      </a>
+    </nav>
+
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="切换日版 / 夜版">
+      <span class="theme-toggle__dot" aria-hidden="true"></span>
+      <span data-theme-label>夜版</span>
+    </button>
+  </div>
+</header>

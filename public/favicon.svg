@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#ff5a2e"/>
+  <circle cx="32" cy="32" r="23" fill="none" stroke="#171614" stroke-width="1.6" stroke-dasharray="3 5"/>
+  <path d="M32 6v52M6 32h52" stroke="#171614" stroke-width="1" opacity=".5"/>
+  <text x="32" y="44" text-anchor="middle" font-family="Instrument Serif, Songti SC, STSong, serif" font-size="35" font-weight="600" fill="#171614">活</text>
+</svg>

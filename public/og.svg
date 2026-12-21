@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f1ecdf"/>
+
+  <!-- 报头 -->
+  <rect width="1200" height="66" fill="#171614"/>
+  <text x="56" y="42" fill="#f1ecdf" font-family="Menlo, Courier New, monospace" font-size="20" letter-spacing="4">LIVEBOOK · 活页</text>
+  <text x="1144" y="42" text-anchor="end" fill="#9b9486" font-family="Menlo, Courier New, monospace" font-size="16" letter-spacing="2">持续更新 · EST. 2026</text>
+  <line x1="56" y1="98" x2="1144" y2="98" stroke="#171614" stroke-width="2"/>
+
+  <!-- 左栏标题 -->
+  <text x="56" y="176" fill="#8a8375" font-family="Menlo, Courier New, monospace" font-size="14" letter-spacing="3">A LIVING SITE · 一个长在文件夹里的发布站</text>
+  <text x="54" y="286" fill="#171614" font-family="Georgia, Songti SC, STSong, serif" font-size="88" font-weight="600" letter-spacing="-2">把每一次更新，</text>
+  <text x="54" y="394" fill="#171614" font-family="Georgia, Songti SC, STSong, serif" font-size="88" font-weight="600" letter-spacing="-2">印成<tspan fill="#ff5a2e">今天</tspan>的头版。</text>
+
+  <text x="56" y="462" fill="#5f5a50" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="22">往文件夹里放一篇 Markdown，推送到 GitHub，</text>
+  <text x="56" y="498" fill="#5f5a50" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="22">Vercel 就会把新一期自动送到这里。</text>
+
+  <line x1="56" y1="530" x2="720" y2="530" stroke="#171614" stroke-width="1.5" opacity=".45"/>
+  <text x="56" y="566" fill="#171614" font-family="Menlo, Courier New, monospace" font-size="14" letter-spacing="2">MARKDOWN FIRST</text>
+  <text x="320" y="566" fill="#171614" font-family="Menlo, Courier New, monospace" font-size="14" letter-spacing="2">PUSH TO LIVE</text>
+  <text x="570" y="566" fill="#171614" font-family="Menlo, Courier New, monospace" font-size="14" letter-spacing="2">STATIC HTML</text>
+
+  <!-- 右栏封面 -->
+  <g transform="translate(790 118)">
+    <rect width="354" height="424" fill="#ff5a2e" stroke="#171614" stroke-width="2"/>
+    <g stroke="#171614" stroke-width="1" opacity=".18">
+      <path d="M0 40h354M0 80h354M0 120h354M0 160h354M0 200h354M0 240h354M0 280h354M0 320h354M0 360h354M0 400h354"/>
+    </g>
+    <circle cx="177" cy="212" r="124" fill="none" stroke="#171614" stroke-width="1.4" stroke-dasharray="3 9" opacity=".65"/>
+    <circle cx="177" cy="212" r="86" fill="none" stroke="#171614" stroke-width="1.4" opacity=".65"/>
+    <path d="M177 88v248M53 212h248" stroke="#171614" stroke-width="1" opacity=".4"/>
+    <circle cx="177" cy="88" r="5" fill="#171614"/>
+    <text x="0" y="0" fill="#171614" font-family="Menlo, Courier New, monospace" font-size="15" letter-spacing="2">
+      <tspan x="24" y="38">LIVEBOOK · 活页</tspan>
+      <tspan x="330" y="38" text-anchor="end">NO. 06</tspan>
+    </text>
+    <text x="177" y="300" text-anchor="middle" fill="#171614" font-family="Georgia, serif" font-size="230" font-weight="400" letter-spacing="-8">06</text>
+    <text x="336" y="268" transform="rotate(90 336 268)" fill="#171614" font-family="Menlo, Courier New, monospace" font-size="13" letter-spacing="5.5">LIVEBOOK</text>
+    <text x="24" y="392" fill="#171614" font-family="PingFang SC, Hiragino Sans GB, sans-serif" font-size="15">每一期，都是新的。</text>
+    <g fill="#171614">
+      <rect x="286" y="354" width="5" height="32"/>
+      <rect x="297" y="366" width="5" height="20"/>
+      <rect x="308" y="360" width="5" height="26"/>
+      <rect x="319" y="372" width="5" height="14"/>
+    </g>
+  </g>
+
+  <!-- 角标 -->
+  <circle cx="1116" cy="592" r="20" fill="#ff5a2e"/>
+  <text x="1116" y="600" text-anchor="middle" fill="#171614" font-family="Instrument Serif, Songti SC, serif" font-size="24" font-weight="600">活</text>
+  <text x="56" y="602" fill="#8a8375" font-family="Menlo, Courier New, monospace" font-size="13" letter-spacing="2">WRITE · PUSH · LIVE</text>
+</svg>
