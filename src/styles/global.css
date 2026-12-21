@@ -702,6 +702,7 @@ button {
   line-height: 1.08;
   letter-spacing: -0.035em;
   text-wrap: balance;
+  word-break: keep-all;
   overflow-wrap: break-word;
 }
 
@@ -1707,6 +1708,8 @@ button {
   font-size: clamp(2.3rem, 4.8vw, 4.4rem);
   line-height: 1.14;
   letter-spacing: -0.03em;
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .article-standfirst {
