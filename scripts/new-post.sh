@@ -8,7 +8,7 @@ slug="${2:-}"
 
 if [ -z "$title" ]; then
   echo "用法：npm run new -- \"标题\" [\"url-slug\"]"
-  echo "例子：npm run new -- \"今天想记下的一件事\" \"a-note-today\""
+  echo "例子：npm run new -- \"项目名：本次更新说明\" \"project-update\""
   exit 1
 fi
 
@@ -45,22 +45,36 @@ today="$(date +%Y-%m-%d)"
 cat > "$file" <<EOF
 ---
 title: "$yaml_title"
-summary: "用一句话说清这一期写了什么。"
+summary: "一至两句话说明对象、核心变化和必要的限制条件。"
 date: $today
-tags: ["随笔"]
+tags: ["更新"]
 accent: "ember"
 pinned: false
 draft: true
 ---
 
-正文从这里开始……
+> 用一句话概括本期核心事实。
 
-## 第一个小标题
+## 概览
 
-把这一期想说的话写在这里。
+说明对象、来源与时间截点。
 
+## 主要信息
+
+分点列出已核实的事实。
+
+## 适用范围与限制
+
+说明平台、版本、许可证、隐私或当前已知限制。
+
+## 获取与参考
+
+- 官方仓库：
+- 官方文档：
+
+> 来源说明：本文依据官方文档与公开信息撰写，资料截至 $today；未在真机验证；以官方最新信息为准。
 EOF
 
 echo "已创建 $file"
-echo "写完后把 draft 改成 false，然后运行："
-echo "  npm run publish -- \"添加：$title\""
+echo "写完后阅读 docs/editorial-style.md、把 draft 改成 false，然后运行："
+echo "  npm run publish -- \"$title\""

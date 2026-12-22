@@ -27,26 +27,47 @@ npm run check      # Astro 类型检查
 
 ## 写一期
 
+> 自 2026-12-22 起，新文章统一遵循 [docs/editorial-style.md](docs/editorial-style.md) 的编辑规范：**表述正式、内容规范、事实可核验**。写作前请先阅读；`npm run new` 生成的骨架和下面的示例均已按规范更新。
+
 推荐用脚本生成模板：
 
 ```bash
-npm run new -- "我的新更新" "my-update"
+npm run new -- "项目名：本次更新说明" "project-update"
 ```
 
-会创建 `content/posts/my-update.md`。也可以直接手动新建文件，文件名就是文章网址：
+会创建 `content/posts/project-update.md`。也可以直接手动新建文件，文件名就是文章网址：
 
 ```markdown
 ---
-title: "今天想记下的一件事"
-summary: "一句话说清这一期写了什么。"
+title: "项目名：本次更新说明"
+summary: "一至两句话说明对象、核心变化和必要的限制条件。"
 date: 2026-12-22
-tags: ["随笔", "日常"]
+tags: ["更新"]
 accent: "moss"      # ember / cobalt / moss / ink，省略则自动轮换
 pinned: false       # 仅作内容标记，头条默认取最新发布的一篇
 draft: false        # true 时只在 npm run dev 中可见，不会被构建上线
 ---
 
-正文从这里开始……
+> 用一句话概括本期核心事实。
+
+## 概览
+
+说明对象、来源与时间截点。
+
+## 主要信息
+
+分点列出已核实的事实。
+
+## 适用范围与限制
+
+说明平台、版本、许可证、隐私或当前已知限制。
+
+## 获取与参考
+
+- 官方仓库：
+- 官方文档：
+
+> 来源说明：本文依据官方文档与公开信息撰写，资料截至 YYYY-MM-DD；未在真机验证；以官方最新信息为准。
 ```
 
 | 字段 | 必填 | 说明 |
@@ -111,6 +132,8 @@ npm run publish -- "验证自动部署"
 ```text
 livebook/
 ├── content/posts/          # 每一期 Markdown（写在这里）
+├── docs/editorial-style.md  # 编辑规范（写作前必读）
+├── AGENTS.md               # 给协作者的写作与发布约定
 ├── public/                 # favicon、OG 图、可公开访问的图片
 ├── scripts/
 │   ├── new-post.sh         # npm run new
