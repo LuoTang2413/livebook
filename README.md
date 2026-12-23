@@ -3,7 +3,8 @@
 一个长在文件夹里的发布站：内容是一篇篇可读的 Markdown，发布是一次普通的 `git push`。  
 提交进入 GitHub 的 `main` 分支后，Vercel 会自动构建并把新一期送上网页。
 
-- 线上地址：https://livebook-five.vercel.app
+- 线上地址：https://livebook.botgen.ai
+- 备用地址：https://livebook-five.vercel.app
 - GitHub 仓库：https://github.com/LuoTang2413/livebook
 - 自动部署：Vercel 项目 `livebook` 已连接本仓库的 `main` 分支
 
@@ -100,9 +101,13 @@ npm run publish -- "添加：我的新更新"   # 提交全部改动并推送到
 
 当前仓库已经与 Vercel 项目 `livebook` 连接，生产分支为 `main`：
 
-- 站点：https://livebook-five.vercel.app
+- 站点：https://livebook.botgen.ai
+- 备用地址：https://livebook-five.vercel.app
 - Vercel 项目：https://vercel.com/amisuer163coms-projects/livebook
 - GitHub 仓库：https://github.com/LuoTang2413/livebook
+- 生产环境变量：`SITE_URL=https://livebook.botgen.ai`（用于 canonical、RSS 与 sitemap）
+
+自定义域名使用 Cloudflare 的 CNAME 记录（名称 `livebook`，目标 `d2462ea187ba3cec.vercel-dns-017.com`），代理状态需保持 **DNS only**；HTTPS 证书由 Vercel 签发。
 
 每次运行 `npm run publish -- "更新说明"` 后，Vercel 会自动构建并上线，通常 1 分钟内生效。可在 Vercel 项目的 Deployments 页面查看进度与日志；构建失败时，上一个成功版本会继续在线服务。
 
