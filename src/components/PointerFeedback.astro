@@ -1,0 +1,199 @@
+---
+// Pointer feedback adapted from the interaction pattern on ecapture.cc (MIT).
+// A small accent-coloured halo, a fading trail of dots and a click ripple.
+const dots = Array.from({ length: 12 });
+---
+
+<div class="livebook-pointer" data-pointer-feedback aria-hidden="true">
+  {dots.map(() => <span class="livebook-pointer__dot"></span>)}
+  <span class="livebook-pointer__halo"></span>
+</div>
+
+<script>
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const interactiveSelector = 'a[href], button, summary, [role="button"], input, select, textarea';
+
+  function initPointerFeedback(feedback: HTMLElement) {
+    const halo = feedback.querySelector<HTMLElement>('.livebook-pointer__halo');
+    const dots = Array.from(feedback.querySelectorAll<HTMLElement>('.livebook-pointer__dot'));
+    if (!halo) return;
+
+    let enabled = false;
+    let raf = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let lastTime = 0;
+    let hovering = false;
+    let rippleId = 0;
+    let points: Array<{ x: number; y: number; time: number }> = [];
+
+    const clear = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+      points = [];
+      halo.style.opacity = '0';
+      for (const dot of dots) dot.style.opacity = '0';
+    };
+
+    const frame = (now: number) => {
+      while (points.length && now - points[0].time >= 300) points.shift();
+
+      const haloLife = Math.max(0, 1 - (now - lastTime) / 300);
+      halo.style.transform = `translate3d(${lastX}px, ${lastY}px, 0) scale(${hovering ? 1.5 : 1})`;
+      halo.style.opacity = String(haloLife * (hovering ? 0.55 : 0.32));
+
+      dots.forEach((dot, index) => {
+        const point = points[index];
+        if (!point) {
+          dot.style.opacity = '0';
+          return;
+        }
+        const life = Math.max(0, 1 - (now - point.time) / 300);
+        dot.style.transform = `translate3d(${point.x}px, ${point.y}px, 0) scale(${0.35 + 0.65 * life})`;
+        dot.style.opacity = String(0.5 * life);
+      });
+
+      if (enabled && (points.length || now - lastTime < 300)) {
+        raf = requestAnimationFrame(frame);
+      } else {
+        raf = 0;
+      }
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (!enabled || event.pointerType !== 'mouse') return;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastTime = performance.now();
+      hovering =
+        event.target instanceof Element && Boolean(event.target.closest(interactiveSelector));
+
+      const last = points[points.length - 1];
+      if (!last || Math.hypot(lastX - last.x, lastY - last.y) > 6) {
+        points.push({ x: lastX, y: lastY, time: lastTime });
+        if (points.length > 12) points.shift();
+      }
+      if (!raf) raf = requestAnimationFrame(frame);
+    };
+
+    const onDown = (event: PointerEvent) => {
+      if (!enabled || event.pointerType !== 'mouse' || event.button !== 0) return;
+      const ripple = document.createElement('span');
+      ripple.className = 'livebook-pointer__ripple';
+      ripple.dataset.pointerRipple = String(++rippleId);
+      ripple.style.left = `${event.clientX}px`;
+      ripple.style.top = `${event.clientY}px`;
+      feedback.append(ripple);
+
+      const existing = Array.from(feedback.querySelectorAll<HTMLElement>('.livebook-pointer__ripple'));
+      if (existing.length > 4) existing.slice(0, existing.length - 4).forEach((el) => el.remove());
+      ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+      window.setTimeout(() => ripple.remove(), 900);
+    };
+
+    const onOut = (event: PointerEvent) => {
+      if (!event.relatedTarget) clear();
+    };
+    const onCancel = () => clear();
+    const onVisibility = () => {
+      if (document.hidden) clear();
+    };
+
+    const syncEnabled = () => {
+      enabled = finePointer.matches && !reducedMotion.matches;
+      feedback.classList.toggle('is-active', enabled);
+      if (!enabled) clear();
+    };
+
+    syncEnabled();
+    finePointer.addEventListener('change', syncEnabled);
+    reducedMotion.addEventListener('change', syncEnabled);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
+    window.addEventListener('pointerout', onOut, { passive: true });
+    window.addEventListener('pointercancel', onCancel, { passive: true });
+    window.addEventListener('scroll', onCancel, { passive: true });
+    window.addEventListener('blur', onCancel);
+    document.addEventListener('visibilitychange', onVisibility);
+  }
+
+  document
+    .querySelectorAll<HTMLElement>('[data-pointer-feedback]')
+    .forEach((feedback) => initPointerFeedback(feedback));
+</script>
+
+<style is:global>
+  .livebook-pointer {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: none;
+    overflow: hidden;
+    color: var(--ember);
+    pointer-events: none;
+    contain: strict;
+  }
+
+  .livebook-pointer.is-active {
+    display: block;
+  }
+
+  .livebook-pointer * {
+    pointer-events: none;
+  }
+
+  .livebook-pointer__dot,
+  .livebook-pointer__halo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  .livebook-pointer__dot {
+    width: 4px;
+    height: 4px;
+    margin: -2px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .livebook-pointer__halo {
+    width: 22px;
+    height: 22px;
+    margin: -11px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .livebook-pointer__ripple {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    margin: -20px;
+    border: 1.5px solid currentColor;
+    border-radius: 50%;
+    background: rgba(255, 90, 46, 0.14);
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    animation: livebook-pointer-click 0.52s cubic-bezier(0.2, 0.65, 0.3, 1) both;
+  }
+
+  @keyframes livebook-pointer-click {
+    from {
+      opacity: 0.65;
+      transform: scale(0.18);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+    .livebook-pointer {
+      display: none !important;
+    }
+  }
+</style>
