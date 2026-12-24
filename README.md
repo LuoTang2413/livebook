@@ -11,6 +11,7 @@
 - 报纸 / 编辑部的视觉语言：纸张底色、油墨黑、朱橙、钴蓝、苔绿
 - 首页头版 + 封面期号、标签与关键词筛选、日 / 夜版切换
 - 归档页、关于页、404、RSS、站点地图、文章目录与阅读进度
+- 搜索与 GEO：每页元数据、JSON-LD 结构化数据、主题索引、相关阅读、`llms.txt` 与 `llms-full.txt`
 - 静态输出：没有数据库、没有常驻服务器、没有前端框架运行时
 - 新文章 = 在 `content/posts/` 新增一个 `.md` 文件
 
@@ -43,6 +44,7 @@ npm run new -- "项目名：本次更新说明" "project-update"
 title: "项目名：本次更新说明"
 summary: "一至两句话说明对象、核心变化和必要的限制条件。"
 date: 2026-12-22
+# updated: 2026-12-24  # 可选：文章实质更新日期，用于结构化数据与 article:modified_time
 tags: ["更新"]
 accent: "moss"      # ember / cobalt / moss / ink，省略则自动轮换
 pinned: false       # 仅作内容标记，头条默认取最新发布的一篇
@@ -76,7 +78,8 @@ draft: false        # true 时只在 npm run dev 中可见，不会被构建上�
 | `title` | 是 | 文章标题，显示在卡片、文章页与 RSS 中 |
 | `summary` | 是 | 一两句摘要，显示在卡片、文章页导语与 RSS 中 |
 | `date` | 是 | 发布日期，`YYYY-MM-DD` 或完整 ISO 时间；决定排序与归档年份 |
-| `tags` | 否 | 标签数组，自动生成首页筛选按钮 |
+| `updated` | 否 | 文章实质更新日期；输出到 `dateModified` 与 `article:modified_time`，显示在文章页 |
+| `tags` | 否 | 标签数组，自动生成首页筛选按钮、主题索引与相关阅读 |
 | `accent` | 否 | 封面配色：`ember` / `cobalt` / `moss` / `ink` |
 | `pinned` | 否 | 保留字段，默认 `false` |
 | `draft` | 否 | `true` 时本地可见、线上隐藏 |
@@ -132,6 +135,31 @@ npm run publish -- "验证自动部署"
 
 > Vercel 账号下的 GitHub 登录连接需要能访问该仓库（并安装 Vercel GitHub App），否则项目无法连接仓库。
 
+## 搜索与生成式引擎（SEO / GEO）
+
+每次构建会自动生成以下内容，发布文章后无需手动维护：
+
+- **页面元数据**：每页 `canonical`、`robots`、Open Graph、Twitter Card；文章页额外输出 `article:published_time`、`article:modified_time`、`article:section` 与 `article:tag`；404 页面保持 `noindex`。
+- **JSON-LD 结构化数据**（`src/lib/seo.ts`）：站点级 `Organization`、`WebSite`、`Blog`；文章页 `BlogPosting` 与 `BreadcrumbList`；首页、归档、主题索引输出 `ItemList` 与 `CollectionPage`；关于页输出 `AboutPage`。作者、发布日期、更新时间、标签、字数、阅读时长与来源站点均来自文章本身。
+- **索引与订阅**：`/sitemap-index.xml`、`/robots.txt`、`/rss.xml`；新增 `/llms.txt`（精简内容索引）与 `/llms-full.txt`（全部文章 Markdown），供生成式引擎与 Agent 读取。
+- **站内链接**：每篇文章末尾有按共同标签排序的「相关阅读」，标签链接到 `/topics/` 主题索引；页脚提供主题索引、站点地图与 LLMs 索引入口。
+
+### 接入 Google Search Console
+
+1. 在 Google Search Console 添加资源 `https://livebook.botgen.ai/`，选择 HTML 标记验证，复制 `google-site-verification` 的 content 值。
+2. 在 Vercel 项目的 Production 环境变量中加入 `GOOGLE_SITE_VERIFICATION=<content 值>`，重新部署；`BaseLayout.astro` 会自动输出验证 meta。也支持 `PUBLIC_GOOGLE_SITE_VERIFICATION`。
+3. 在 Search Console 中提交站点地图：`https://livebook.botgen.ai/sitemap-index.xml`。
+4. 用「网址检查」确认首页与新文章已被抓取；发布后等待 Google 重新抓取即可。
+
+> 结构化数据与主题页帮助搜索引擎理解站点，但排名由 Google 决定，不能保证结果。不要用采集内容或虚构作者换排名。
+
+### 写作时的搜索建议
+
+- `title` 写清对象与主题，`summary` 用一至两句可独立成立的摘要；它们会直接成为 meta description、RSS 与结构化数据中的描述。
+- 文章发生实质更新时，在 frontmatter 补一行 `updated: YYYY-MM-DD`；不要为了改日期而频繁变动 `date`。
+- 新文章标签尽量复用已有标签，系统会自动建立主题索引与相关阅读；不需要单独维护标签清单。
+- 自定义域名、`SITE_URL` 与 `GOOGLE_SITE_VERIFICATION` 都属于部署环境变量；本地 `npm run build` 时可以用 `SITE_URL=http://localhost:4321 npm run build` 预览绝对地址。
+
 ## 目录结构
 
 ```text
@@ -139,15 +167,16 @@ livebook/
 ├── content/posts/          # 每一期 Markdown（写在这里）
 ├── docs/editorial-style.md  # 编辑规范（写作前必读）
 ├── AGENTS.md               # 给协作者的写作与发布约定
-├── public/                 # favicon、OG 图、可公开访问的图片
+├── public/                 # favicon、OG 图、logo.png、可公开访问的图片
 ├── scripts/
 │   ├── new-post.sh         # npm run new
 │   └── publish.sh          # npm run publish
 ├── src/
 │   ├── components/         # 报头、页脚、封面、文章卡片
 │   ├── layouts/            # 页面骨架与全局脚本
-│   ├── lib/posts.ts        # 日期、期号、阅读时长、标签等工具
-│   ├── pages/              # 首页 / 文章 / 归档 / 关于 / RSS / 404
+│   ├── lib/posts.ts        # 日期、期号、阅读时长、标签、相关阅读等工具
+│   ├── lib/seo.ts          # JSON-LD 结构化数据与绝对地址工具
+│   ├── pages/              # 首页 / 文章 / 归档 / 主题索引 / 关于 / RSS / llms.txt / 404
 │   └── styles/global.css   # 设计变量与全站版式
 ├── site.config.mjs         # 站点名字、作者、GitHub 地址
 ├── astro.config.mjs        # Astro 配置

@@ -9,6 +9,7 @@ const posts = defineCollection({
     title: z.string(),
     summary: z.string(),
     date: z.coerce.date(),
+    updated: z.coerce.date().optional(),
     tags: z.array(z.string()).default([]),
     accent: z.enum(['ink', 'ember', 'cobalt', 'moss']).optional(),
     pinned: z.boolean().default(false),

@@ -1,13 +1,26 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { siteConfig } from '../../site.config.mjs';
+import { aboutPageStructuredData, breadcrumbStructuredData } from '../lib/seo';
 import { getPublishedPosts, uniqueTags } from '../lib/posts';
 
 const posts = await getPublishedPosts();
 const tags = uniqueTags(posts);
+const origin = (Astro.site ?? Astro.url).origin;
+const structuredData = [
+  aboutPageStructuredData(origin),
+  breadcrumbStructuredData(origin, [
+    { name: '首页', path: '/' },
+    { name: '关于', path: '/about/' },
+  ]),
+];
 ---
 
-<BaseLayout title="关于" description="活页是什么、如何持续更新，以及它由什么构成。">
+<BaseLayout
+  title="关于"
+  description="活页是什么、如何持续更新，以及它由什么构成。"
+  jsonLd={structuredData}
+>
   <section class="page-intro">
     <div class="wrap">
       <p class="eyebrow">

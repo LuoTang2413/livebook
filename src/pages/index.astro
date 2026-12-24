@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Cover from '../components/Cover.astro';
 import PostCard from '../components/PostCard.astro';
 import { siteConfig } from '../../site.config.mjs';
+import { postListStructuredData } from '../lib/seo';
 import {
   accentOf,
   displayDate,
@@ -36,9 +37,15 @@ const latestTagLine = latest ? latest.data.tags.map((tag) => `#${tag}`).join(' '
 const latestCaption = latest
   ? latest.data.tags.slice(0, 2).join(' · ') || '每一期，都是新的。'
   : '';
+const origin = (Astro.site ?? Astro.url).origin;
+const updatesList = postListStructuredData(origin, {
+  path: '/',
+  name: `${siteConfig.name}全部更新`,
+  posts,
+});
 ---
 
-<BaseLayout description={siteConfig.description}>
+<BaseLayout description={siteConfig.description} jsonLd={[updatesList]}>
   <section class="hero">
     <div class="wrap">
       <div class:list={['hero__grid', { 'hero__grid--solo': !latest }]}>

@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  breadcrumbStructuredData,
+  collectionPageStructuredData,
+  postListStructuredData,
+} from '../lib/seo';
+import { siteConfig } from '../../site.config.mjs';
+import {
+  displayDate,
+  getPublishedPosts,
+  isoDate,
+  postPath,
+  readingMinutes,
+  tagAnchor,
+  uniqueTags,
+} from '../lib/posts';
+
+const posts = await getPublishedPosts();
+const totalLabel = String(posts.length).padStart(2, '0');
+const tagStats = uniqueTags(posts);
+const topics = tagStats.map((tag) => ({
+  ...tag,
+  posts: posts.filter((post) => post.data.tags.includes(tag.name)),
+}));
+const description = `按主题浏览活页的全部 ${totalLabel} 期更新，涵盖 ${topics.length} 个主题。`;
+const origin = (Astro.site ?? Astro.url).origin;
+const list = postListStructuredData(origin, {
+  path: '/topics/',
+  name: '活页主题索引',
+  posts,
+  fragment: 'topics',
+});
+const structuredData = [
+  collectionPageStructuredData(origin, {
+    path: '/topics/',
+    name: '主题索引',
+    description,
+    mainEntityId: String(list['@id']),
+  }),
+  list,
+  breadcrumbStructuredData(origin, [
+    { name: '首页', path: '/' },
+    { name: '主题索引', path: '/topics/' },
+  ]),
+];
+---
+
+<BaseLayout title="主题索引" description={description} jsonLd={structuredData}>
+  <section class="page-intro">
+    <div class="wrap">
+      <p class="eyebrow">
+        <span class="eyebrow__line" aria-hidden="true"></span>
+        TOPICS · 主题索引
+      </p>
+      <h1>主题索引<span class="accent-dot">.</span></h1>
+      <p class="page-intro__lede">
+        同一件东西，会隔一阵子再被写到。这里把 {siteConfig.name} 的 {totalLabel} 期更新按主题重新排了一遍，方便从一个入口顺着读下去。
+      </p>
+      <div class="page-intro__stats">
+        <span><strong>{String(topics.length).padStart(2, '0')}</strong> 个主题</span>
+        <span><strong>{totalLabel}</strong> 期更新</span>
+        <span>按主题聚合的文章索引</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="topic-index">
+      {
+        topics.map((topic) => (
+          <section class="topic-group" id={tagAnchor(topic.name)}>
+            <div class="topic-group__head">
+              <h2>{topic.name}</h2>
+              <span>{String(topic.count).padStart(2, '0')} 篇</span>
+            </div>
+            <ol class="topic-group__list">
+              {topic.posts.map((post) => (
+                <li>
+                  <a href={postPath(post)}>
+                    <time datetime={isoDate(post.data.date)}>{displayDate(post.data.date)}</time>
+                    <span class="topic-group__title">{post.data.title}</span>
+                    <span class="topic-group__time">{readingMinutes(post)} 分钟</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</BaseLayout>

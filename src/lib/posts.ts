@@ -37,6 +37,40 @@ export function readingMinutes(post: Post): number {
   return Math.max(1, Math.round(cjk / 350 + words / 200));
 }
 
+/** Find older posts that share tags with the current one. */
+export function relatedPosts(all: Post[], current: Post, limit = 3): Post[] {
+  const currentTags = new Set(current.data.tags);
+  return all
+    .filter((post) => post.id !== current.id)
+    .map((post) => ({
+      post,
+      shared: post.data.tags.filter((tag) => currentTags.has(tag)).length,
+    }))
+    .filter(({ shared }) => shared > 0)
+    .sort(
+      (a, b) =>
+        b.shared - a.shared ||
+        b.post.data.date.getTime() - a.post.data.date.getTime() ||
+        a.post.id.localeCompare(b.post.id),
+    )
+    .slice(0, limit)
+    .map(({ post }) => post);
+}
+
+/** Stable ASCII anchor for a Chinese or Latin tag. */
+export function tagAnchor(tag: string): string {
+  return (
+    'tag-' +
+    [...tag]
+      .map((char) =>
+        /[a-z0-9]/i.test(char)
+          ? char.toLowerCase()
+          : (char.codePointAt(0) ?? 0).toString(16),
+      )
+      .join('-')
+  );
+}
+
 export function uniqueTags(posts: Post[]): { name: string; count: number }[] {
   const counts = new Map<string, number>();
   for (const post of posts) {

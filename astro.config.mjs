@@ -6,7 +6,13 @@ export default defineConfig({
   site: siteUrl,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap({ filter: (page) => !page.includes('/404') })],
+  integrations: [
+    sitemap({
+      filter: (page) =>
+        !page.includes('/404') &&
+        !/\/(llms(-full)?\.txt|rss\.xml|robots\.txt)$/.test(page),
+    }),
+  ],
   markdown: {
     shikiConfig: {
       theme: 'github-dark',

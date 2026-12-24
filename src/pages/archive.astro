@@ -1,6 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
+  breadcrumbStructuredData,
+  collectionPageStructuredData,
+  postListStructuredData,
+} from '../lib/seo';
+import {
   displayDate,
   getPublishedPosts,
   isoDate,
@@ -11,6 +16,26 @@ import {
 
 const posts = await getPublishedPosts();
 const totalLabel = String(posts.length).padStart(2, '0');
+const description = `活页的全部更新，按年份整理，共 ${totalLabel} 篇。`;
+const origin = (Astro.site ?? Astro.url).origin;
+const list = postListStructuredData(origin, {
+  path: '/archive/',
+  name: '活页归档',
+  posts,
+});
+const structuredData = [
+  collectionPageStructuredData(origin, {
+    path: '/archive/',
+    name: '归档',
+    description,
+    mainEntityId: String(list['@id']),
+  }),
+  list,
+  breadcrumbStructuredData(origin, [
+    { name: '首页', path: '/' },
+    { name: '归档', path: '/archive/' },
+  ]),
+];
 
 const yearMap = new Map<string, Post[]>();
 posts.forEach((post) => {
@@ -22,7 +47,7 @@ posts.forEach((post) => {
 const years = [...yearMap.entries()].sort((a, b) => Number(b[0]) - Number(a[0]));
 ---
 
-<BaseLayout title="归档" description="活页的全部更新，按年份整理。">
+<BaseLayout title="归档" description={description} jsonLd={structuredData}>
   <section class="page-intro">
     <div class="wrap">
       <p class="eyebrow">
