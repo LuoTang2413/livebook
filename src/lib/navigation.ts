@@ -98,7 +98,7 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 55 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 56 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
   'locavatar': 'ai',
   'versailles': 'ai',
@@ -120,6 +120,7 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
   'openscreen-open-source-recorder': 'visual',
   'gaussian-splatting-web': 'visual',
 
+  'smooth': 'remote',
   'lume-desktop': 'remote',
   'crossdesk': 'remote',
   'tailnetdesk': 'remote',
