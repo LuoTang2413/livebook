@@ -1,352 +1,308 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Cover from '../components/Cover.astro';
-import PostCard from '../components/PostCard.astro';
 import { siteConfig } from '../../site.config.mjs';
-import { postListStructuredData } from '../lib/seo';
-import {
-  accentOf,
-  displayDate,
-  displayMonthDay,
-  getPublishedPosts,
-  isoDate,
-  issueNo,
-  postPath,
-  readingMinutes,
-  uniqueTags,
-} from '../lib/posts';
+import { buildNavigation } from '../lib/navigation';
+import { collectionPageStructuredData, postListStructuredData } from '../lib/seo';
+import { displayMonthDay, getPublishedPosts, isoDate } from '../lib/posts';
 
 const posts = await getPublishedPosts();
-const total = posts.length;
-const tags = uniqueTags(posts);
-const latest = posts[0] ?? null;
-const latestNo = issueNo(0, total);
-const latestAccent = latest ? accentOf(latest, 0) : 'ember';
-const latestYear = latest ? isoDate(latest.data.date).slice(0, 4) : '';
+const { groups, entries, total, categoryCount } = buildNavigation(posts);
 const totalLabel = String(total).padStart(2, '0');
-const nextThree = posts.slice(1, 4);
-
-function splitTitle(title: string) {
-  const match = title.match(/^(.+?)[：:]\s*(.+)$/);
-  if (!match) return { deck: '', headline: title };
-  return { deck: match[1].trim(), headline: match[2].trim() };
-}
-
-const latestTitle = latest ? splitTitle(latest.data.title) : null;
-const latestTagLine = latest ? latest.data.tags.map((tag) => `#${tag}`).join(' ') : '';
-const latestCaption = latest
-  ? latest.data.tags.slice(0, 2).join(' · ') || '每一期，都是新的。'
-  : '';
+const entryBySlug = new Map(entries.map((entry) => [entry.post.id, entry]));
+const latest = posts
+  .slice(0, 4)
+  .flatMap((post) => {
+    const entry = entryBySlug.get(post.id);
+    return entry ? [entry] : [];
+  });
+const latestDate = posts[0]?.data.date;
 const origin = (Astro.site ?? Astro.url).origin;
-const updatesList = postListStructuredData(origin, {
+const listLd = postListStructuredData(origin, {
   path: '/',
-  name: `${siteConfig.name}全部更新`,
+  name: `${siteConfig.name}导航 · 全部条目`,
   posts,
+  fragment: 'directory',
+});
+const collectionLd = collectionPageStructuredData(origin, {
+  path: '/',
+  name: `${siteConfig.name}导航`,
+  description: siteConfig.description,
+  mainEntityId: listLd['@id'] as string | undefined,
 });
 ---
 
-<BaseLayout description={siteConfig.description} jsonLd={[updatesList]}>
-  <section class="hero">
+<BaseLayout
+  title={`${siteConfig.name}导航`}
+  description={siteConfig.description}
+  jsonLd={[collectionLd, listLd]}
+>
+  <section class="directory-hero">
     <div class="wrap">
-      <div class:list={['hero__grid', { 'hero__grid--solo': !latest }]}>
-        <div class="hero__copy">
-          <p class="section-kicker reveal reveal--1">
-            <span class="section-no">01</span> FRONT PAGE · 本期头版
+      <div class="directory-hero__grid">
+        <div class="directory-hero__copy">
+          <p class="directory-kicker reveal reveal--1">
+            <span class="directory-kicker__no">01</span>
+            THE DIRECTORY · 活页导航
           </p>
-
-          {
-            latest && latestTitle ? (
-              <>
-                <h1 class="hero__title reveal reveal--2">
-                  {latestTitle.deck && <span class="hero__deck">{latestTitle.deck}：</span>}
-                  <span class="hero__headline">{latestTitle.headline}</span>
-                </h1>
-                <p class="hero__lede reveal reveal--3">{latest.data.summary}</p>
-                <div class="hero__meta reveal reveal--3">
-                  <span class="hero__meta-issue">NO. {latestNo}</span>
-                  <span class="hero__meta-sep" aria-hidden="true">/</span>
-                  <time datetime={isoDate(latest.data.date)}>{displayDate(latest.data.date)}</time>
-                  <span class="hero__meta-sep" aria-hidden="true">/</span>
-                  <span>{readingMinutes(latest)} 分钟读完</span>
-                  {latestTagLine && <span class="hero__meta-tags">{latestTagLine}</span>}
-                </div>
-                <div class="hero__actions reveal reveal--4">
-                  <a class="btn btn--solid" href={postPath(latest)}>
-                    阅读本期 <span aria-hidden="true">↗</span>
-                  </a>
-                  <a class="btn btn--text" href="#updates">
-                    查看全部 {totalLabel} 期 <span aria-hidden="true">→</span>
-                  </a>
-                </div>
-              </>
-            ) : (
-              <>
-                <h1 class="hero__title reveal reveal--2">
-                  <span class="hero__headline">把每一次更新，印成今天的头版。</span>
-                </h1>
-                <p class="hero__lede reveal reveal--3">{siteConfig.description}</p>
-                <div class="hero__actions reveal reveal--4">
-                  <a class="btn btn--solid" href="/archive/">查看归档 <span aria-hidden="true">↗</span></a>
-                  <a class="btn btn--text" href="/about/#flow">它如何生长 <span aria-hidden="true">→</span></a>
-                </div>
-              </>
-            )
-          }
-
-          <p class="hero__motto reveal reveal--4">
-            <span aria-hidden="true">✦</span> 把每一次更新，印成<em>今天</em>的头版。
+          <h1 class="directory-hero__title reveal reveal--2">
+            找到下一个<br /><span class="accent-word">趁手</span>的工具。
+          </h1>
+          <p class="directory-hero__lede reveal reveal--3">
+            {total} 个条目，按用途归进九类。首页只列名称、一句话和标签；点开任意条目，完整记录都留在详情页。
           </p>
-        </div>
-
-        {
-          latest && (
-            <div class="hero__stage reveal reveal--3">
-              <div class="hero__stage-top">
-                <a
-                  class="hero__cover-link"
-                  href={postPath(latest)}
-                  aria-label={`阅读本期：${latest.data.title}`}
-                >
-                  <div class="hero__cover">
-                    <Cover accent={latestAccent} index={latestNo} caption={latestCaption} />
-                  </div>
-                </a>
-
-                <div class="stamp" aria-hidden="true">
-                  <svg class="stamp__svg" viewBox="0 0 120 120">
-                    <defs>
-                      <path id="stamp-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
-                    </defs>
-                    <circle cx="60" cy="60" r="57" fill="#ff5a2e" />
-                    <text
-                      fill="#171614"
-                      font-family="DM Mono, monospace"
-                      font-size="9"
-                      letter-spacing="1.55"
-                    >
-                      <textPath href="#stamp-path">LIVEBOOK · NEW EDITION · EVERY UPDATE · </textPath>
-                    </text>
-                  </svg>
-                  <span class="stamp__core">新<br />刊</span>
-                </div>
-              </div>
-
-              {
-                nextThree.length > 0 && (
-                  <aside class="hero__rail" aria-label="接下来几期">
-                    <div class="hero__rail-head">
-                      <span>接下来 / NEXT</span>
-                      <a href="#updates">全部 {totalLabel} 期 →</a>
-                    </div>
-                    <ol class="hero__rail-list">
-                      {nextThree.map((post, i) => (
-                        <li class="hero__rail-item">
-                          <a href={postPath(post)}>
-                            <span class="hero__rail-no">{issueNo(i + 1, total)}</span>
-                            <span class="hero__rail-title">{post.data.title}</span>
-                            <span class="hero__rail-meta">
-                              {displayMonthDay(post.data.date)} · {readingMinutes(post)} 分钟
-                            </span>
-                          </a>
-                        </li>
-                      ))}
-                    </ol>
-                  </aside>
-                )
-              }
+          <dl class="directory-stats reveal reveal--3">
+            <div>
+              <dt>已收录</dt>
+              <dd><strong>{total}</strong><span>个条目</span></dd>
             </div>
-          )
-        }
-      </div>
+            <div>
+              <dt>分类</dt>
+              <dd><strong>{categoryCount}</strong><span>个用途</span></dd>
+            </div>
+            <div>
+              <dt>最近收录</dt>
+              <dd>
+                <strong>{latestDate ? displayMonthDay(latestDate) : '—'}</strong>
+                <span>{latestDate ? latestDate.getFullYear() : ''}</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
 
-      <dl class="ledger">
-        <div class="ledger__item">
-          <dt>已发布</dt>
-          <dd><span class="ledger__big">{totalLabel}</span><small>篇</small></dd>
-        </div>
-        <div class="ledger__item">
-          <dt>主题</dt>
-          <dd><span class="ledger__big">{String(tags.length).padStart(2, '0')}</span><small>个</small></dd>
-        </div>
-        <div class="ledger__item">
-          <dt>最近更新</dt>
-          <dd>
-            <span class="ledger__big ledger__big--date">{latest ? displayMonthDay(latest.data.date) : '—'}</span>
-            <small>{latestYear}</small>
-          </dd>
-        </div>
-        <div class="ledger__item">
-          <dt>发布方式</dt>
-          <dd><span class="ledger__big ledger__big--auto">AUTO</span><small>git push → live</small></dd>
-        </div>
-      </dl>
+        <aside class="directory-latest reveal reveal--3" aria-labelledby="latest-title">
+          <div class="directory-latest__stamp" aria-hidden="true"><span>索</span><span>引</span></div>
+          <div class="directory-latest__head">
+            <div>
+              <p class="directory-latest__eyebrow">RECENTLY ADDED · 最新收录</p>
+              <h2 id="latest-title">刚收进来的</h2>
+            </div>
+            <a class="directory-latest__all" href="#directory">全部 {totalLabel} 条 <span aria-hidden="true">↗</span></a>
+          </div>
+          <ol class="directory-latest__list">
+            {
+              latest.map((entry) => (
+                <li>
+                  <a href={entry.path}>
+                    <span class="directory-latest__no">NO. {entry.no}</span>
+                    <span class="directory-latest__body">
+                      <strong>{entry.name}</strong>
+                      <small>{entry.descriptor}</small>
+                    </span>
+                    <span class="directory-latest__cat">{entry.group.name}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ol>
+        </aside>
+      </div>
     </div>
   </section>
 
-  <section class="section" id="updates">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker"><span class="section-no">02</span> THE INDEX · 全部 {totalLabel} 期</p>
-          <h2>更新<span class="accent-word">索引</span><span class="accent-dot">.</span></h2>
-        </div>
-        <p class="section-head__note">
-          没有按主题分类的迷宫，只有一条时间线。用标签筛选，或者直接搜索你记得的那个词。
-        </p>
-      </div>
-
-      <div class="filters">
-        <div class="chips" role="group" aria-label="按主题筛选">
-          <button type="button" class="chip is-active" data-filter="all" aria-pressed="true">
-            全部 <span>{total}</span>
-          </button>
-          {
-            tags.map((tag) => (
-              <button type="button" class="chip" data-filter={tag.name} aria-pressed="false">
-                {tag.name} <span>{tag.count}</span>
-              </button>
-            ))
-          }
-        </div>
-
-        <label class="search">
-          <span class="sr-only">搜索更新</span>
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <circle cx="8.5" cy="8.5" r="5.5" stroke="currentColor" stroke-width="1.6"></circle>
-            <path d="M13 13L18 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"></path>
+  <div class="directory-bar" data-nav-bar>
+    <div class="wrap directory-bar__inner">
+      <div class="directory-bar__top">
+        <label class="directory-search">
+          <span class="sr-only">搜索工具、资料或关键词</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
           </svg>
           <input
+            id="directory-search"
             type="search"
-            placeholder="搜索标题、摘要或标签…"
-            data-search-input
+            placeholder="搜索工具、资料或关键词…"
             autocomplete="off"
             spellcheck="false"
+            data-nav-search
           />
+          <kbd aria-hidden="true">/</kbd>
         </label>
+        <button class="directory-reset" type="button" data-nav-reset hidden>清除筛选</button>
       </div>
-
-      <p class="result-line" aria-live="polite">
-        显示 <span data-result-count>{totalLabel}</span> / {totalLabel} 期
-      </p>
-
-      {
-        posts.length > 0 ? (
-          <div class="post-grid" data-post-grid>
-            {posts.map((post, index) => (
-              <PostCard post={post} index={index} total={total} />
-            ))}
-          </div>
-        ) : (
-          <div class="empty-state">
-            <p class="empty-state__mark" aria-hidden="true">∅</p>
-            <h3>还没有任何一期。</h3>
-            <p>在 content/posts/ 里放下第一篇 Markdown，这里就会长出新的头版。</p>
-          </div>
-        )
-      }
-
-      <div class="empty-state" data-empty hidden>
-        <p class="empty-state__mark" aria-hidden="true">∅</p>
-        <h3>这一期还没印出来。</h3>
-        <p>换一个关键词，或者回到「全部」看看。</p>
-        <button type="button" class="btn btn--ghost" data-filter-reset>清除筛选</button>
+      <div class="directory-filters" role="group" aria-label="按分类筛选">
+        <button class="directory-chip is-active" type="button" data-nav-chip="all" aria-pressed="true">
+          全部 <span>{totalLabel}</span>
+        </button>
+        {
+          groups.map((group) => (
+            <button
+              class="directory-chip"
+              type="button"
+              data-nav-chip={group.id}
+              aria-pressed="false"
+              style={`--chip-accent: var(--${group.accent})`}
+            >
+              {group.name} <span>{String(group.entries.length).padStart(2, '0')}</span>
+            </button>
+          ))
+        }
       </div>
     </div>
-  </section>
+  </div>
 
-  <section class="process">
-    <div class="wrap">
-      <div class="process__head">
-        <div>
-          <p class="section-kicker section-kicker--light">
-            <span class="section-no">03</span> HOW IT GROWS · 如何更新
-          </p>
-          <h2>从空白文档，<br />到今天的头版。</h2>
-        </div>
-        <p class="process__note">
-          不需要后台，也不需要手动上传。写、推、上线，三步之外的事情都交给流水线。
-        </p>
+  <section class="directory wrap" id="directory" data-directory aria-labelledby="directory-title">
+    <span id="updates" class="directory-anchor" aria-hidden="true"></span>
+    <header class="directory__head">
+      <div>
+        <p class="section-kicker"><span class="section-no">02</span> THE DIRECTORY · 全部条目</p>
+        <h2 id="directory-title">按用途，<span class="accent-word">慢慢翻</span><span class="accent-dot">.</span></h2>
       </div>
-
-      <ol class="steps">
-        <li class="step">
-          <span class="step__no" aria-hidden="true">01</span>
-          <h3>写</h3>
-          <p>在 <code>content/posts/</code> 新建一篇 Markdown，填好标题、日期和摘要。</p>
-        </li>
-        <li class="step">
-          <span class="step__no" aria-hidden="true">02</span>
-          <h3>推</h3>
-          <p>运行 <code>npm run publish -- "更新说明"</code>，自动完成提交并推送到 GitHub。</p>
-        </li>
-        <li class="step">
-          <span class="step__no" aria-hidden="true">03</span>
-          <h3>上线</h3>
-          <p>Vercel 监听到 <code>main</code> 分支的新提交，自动重建，新一期就出现在这里。</p>
-        </li>
-      </ol>
-
-      <div class="process__foot">
-        <a class="link-light" href="/about/#flow">查看完整发布说明 <span aria-hidden="true">↗</span></a>
-        <span class="process__sig">WRITE · PUSH · LIVE</span>
+      <div class="directory__result">
+        <p aria-live="polite">显示 <span data-nav-count>{totalLabel}</span> / {totalLabel} 个条目</p>
+        <a class="directory__topics" href="/topics/">按主题查看全部 <span aria-hidden="true">→</span></a>
       </div>
+    </header>
+
+    <div class="directory-groups" id="directory-list">
+      {
+        groups.map((group, groupIndex) => (
+          <section
+            class="dir-group"
+            data-nav-group={group.id}
+            aria-labelledby={`group-${group.id}`}
+            style={`--group-accent: var(--${group.accent})`}
+          >
+            <header class="dir-group__head">
+              <span class="dir-group__no">{String(groupIndex + 1).padStart(2, '0')}</span>
+              <div class="dir-group__title">
+                <p class="dir-group__en">{group.en}</p>
+                <h2 id={`group-${group.id}`}>{group.name}</h2>
+              </div>
+              <p class="dir-group__desc">{group.description}</p>
+              <span class="dir-group__count">{String(group.entries.length).padStart(2, '0')} 条</span>
+            </header>
+            <div class="dir-grid">
+              {group.entries.map((entry) => (
+                <a
+                  class="dir-card"
+                  href={entry.path}
+                  data-nav-card
+                  data-group={group.id}
+                  data-search={entry.search}
+                >
+                  <span class="dir-card__meta">
+                    <span class="dir-card__no">NO. {entry.no}</span>
+                    <time datetime={isoDate(entry.post.data.date)}>{displayMonthDay(entry.post.data.date)}</time>
+                  </span>
+                  <strong class="dir-card__name">{entry.name}</strong>
+                  <span class="dir-card__desc">{entry.descriptor}</span>
+                  <span class="dir-card__foot">
+                    <span class="dir-card__tags">
+                      {entry.post.data.tags.slice(0, 2).map((tag) => <span>#{tag}</span>)}
+                    </span>
+                    <span class="dir-card__arrow" aria-hidden="true">↗</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <div class="empty-state directory-empty" data-nav-empty hidden>
+      <p class="eyebrow">NOTHING HERE YET</p>
+      <h3>没有匹配的条目。</h3>
+      <p>换一个关键词，或者回到全部分类。</p>
+      <button class="btn btn--solid" type="button" data-nav-empty-reset>清除筛选 <span aria-hidden="true">↻</span></button>
+    </div>
+
+    <div class="directory-more">
+      <p>想按年份看，去<a href="/archive/">归档页</a>；想按标签看，去<a href="/topics/">主题索引</a>。</p>
+      <p class="directory-more__meta">共 {totalLabel} 个条目 · {categoryCount} 个分类 · 持续收录中</p>
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-card]'));
-  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
-  const searchInput = document.querySelector<HTMLInputElement>('[data-search-input]');
-  const countEl = document.querySelector<HTMLElement>('[data-result-count]');
-  const emptyEl = document.querySelector<HTMLElement>('[data-empty]');
-  const resetEl = document.querySelector<HTMLButtonElement>('[data-filter-reset]');
-  const gridEl = document.querySelector<HTMLElement>('[data-post-grid]');
+  const directory = document.querySelector<HTMLElement>('[data-directory]');
+  if (directory) {
+    const cards = Array.from(directory.querySelectorAll<HTMLElement>('[data-nav-card]'));
+    const groups = Array.from(directory.querySelectorAll<HTMLElement>('[data-nav-group]'));
+    const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nav-chip]'));
+    const search = document.querySelector<HTMLInputElement>('[data-nav-search]');
+    const count = document.querySelector<HTMLElement>('[data-nav-count]');
+    const empty = document.querySelector<HTMLElement>('[data-nav-empty]');
+    const resets = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-nav-reset], [data-nav-empty-reset]'));
+    let activeGroup = 'all';
 
-  let activeTag = 'all';
+    const normalize = (value: string) => value.normalize('NFKC').toLowerCase();
+    const pad = (value: number) => String(value).padStart(2, '0');
 
-  function applyFilters() {
-    const query = (searchInput?.value ?? '').trim().toLowerCase();
-    const terms = query.split(/\s+/).filter(Boolean);
-    let shown = 0;
+    function applyFilters(showEmpty = true) {
+      const terms = normalize(search?.value ?? '')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      let shown = 0;
 
-    for (const card of cards) {
-      const tags = (card.dataset.tags ?? '').split('|').filter(Boolean);
-      const haystack = card.dataset.search ?? '';
-      const matchTag = activeTag === 'all' || tags.includes(activeTag);
-      const matchQuery = terms.every((term) => haystack.includes(term));
-      const visible = matchTag && matchQuery;
-      card.hidden = !visible;
-      if (visible) shown += 1;
+      cards.forEach((card) => {
+        const inGroup = activeGroup === 'all' || card.dataset.group === activeGroup;
+        const haystack = card.dataset.search ?? '';
+        const matches = inGroup && terms.every((term) => haystack.includes(term));
+        card.hidden = !matches;
+        if (matches) shown += 1;
+      });
+
+      groups.forEach((group) => {
+        group.hidden = !group.querySelector('[data-nav-card]:not([hidden])');
+      });
+
+      if (count) count.textContent = pad(shown);
+      if (empty) empty.hidden = !showEmpty || shown !== 0;
+
+      const isFiltered = activeGroup !== 'all' || terms.length > 0;
+      resets.forEach((button) => {
+        button.hidden = !isFiltered;
+      });
+      chips.forEach((chip) => {
+        const active = chip.dataset.navChip === activeGroup;
+        chip.classList.toggle('is-active', active);
+        chip.setAttribute('aria-pressed', String(active));
+      });
     }
 
-    if (countEl) countEl.textContent = String(shown).padStart(2, '0');
-    if (emptyEl) emptyEl.hidden = shown !== 0 || cards.length === 0;
-    if (gridEl) gridEl.hidden = cards.length === 0;
-  }
-
-  function setActiveChip(tag: string) {
-    activeTag = tag;
-    for (const chip of chips) {
-      const active = chip.dataset.filter === tag;
-      chip.classList.toggle('is-active', active);
-      chip.setAttribute('aria-pressed', String(active));
+    function focusDirectory() {
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('directory')?.scrollIntoView({
+        behavior: reduceMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
     }
-  }
 
-  for (const chip of chips) {
-    chip.addEventListener('click', () => {
-      setActiveChip(chip.dataset.filter ?? 'all');
-      applyFilters();
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeGroup = chip.dataset.navChip ?? 'all';
+        applyFilters();
+        focusDirectory();
+      });
     });
+
+    search?.addEventListener('input', () => applyFilters());
+
+    resets.forEach((button) => {
+      button.addEventListener('click', () => {
+        activeGroup = 'all';
+        if (search) search.value = '';
+        applyFilters();
+        search?.focus({ preventScroll: true });
+      });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && document.activeElement === search) {
+        if (search) search.value = '';
+        applyFilters();
+        return;
+      }
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      event.preventDefault();
+      search?.focus();
+    });
+
+    applyFilters(false);
   }
-
-  searchInput?.addEventListener('input', applyFilters);
-
-  resetEl?.addEventListener('click', () => {
-    if (searchInput) searchInput.value = '';
-    setActiveChip('all');
-    applyFilters();
-    searchInput?.focus();
-  });
 </script>

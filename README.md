@@ -1,7 +1,7 @@
 # 活页 Livebook
 
-一个长在文件夹里的发布站：内容是一篇篇可读的 Markdown，发布是一次普通的 `git push`。  
-提交进入 GitHub 的 `main` 分支后，Vercel 会自动构建并把新一期送上网页。
+一个长在文件夹里的导航站：每个条目是一篇可读的 Markdown，首页按用途编排，点开就是完整详情页。发布是一次普通的 `git push`。  
+提交进入 GitHub 的 `main` 分支后，Vercel 会自动构建并把新条目送上网页。
 
 - 线上地址：https://livebook.botgen.ai
 - 备用地址：https://livebook-five.vercel.app
@@ -9,7 +9,7 @@
 - 自动部署：Vercel 项目 `livebook` 已连接本仓库的 `main` 分支
 
 - 报纸 / 编辑部的视觉语言：纸张底色、油墨黑、朱橙、钴蓝、苔绿
-- 首页头版 + 封面期号、标签与关键词筛选、日 / 夜版切换
+- 首页导航目录 + 最新收录、九类用途筛选、搜索、日 / 夜版切换
 - 归档页、关于页、404、RSS、站点地图、文章目录与阅读进度
 - 搜索与 GEO：每页元数据、JSON-LD 结构化数据、主题索引、相关阅读、`llms.txt` 与 `llms-full.txt`
 - 静态输出：没有数据库、没有常驻服务器、没有前端框架运行时
@@ -27,7 +27,7 @@ npm run preview    # 预览构建结果
 npm run check      # Astro 类型检查
 ```
 
-## 写一期
+## 新增一个条目
 
 > 自 2026-12-22 起，新文章统一遵循 [docs/editorial-style.md](docs/editorial-style.md) 的编辑规范：**表述正式、内容规范、事实可核验**。写作前请先阅读；`npm run new` 生成的骨架和下面的示例均已按规范更新。
 
@@ -117,7 +117,7 @@ npm run publish -- "添加：我的新更新"   # 提交全部改动并推送到
 验证自动部署：
 
 ```bash
-npm run new -- "上线后的第一期" "first-online-update"
+npm run new -- "上线后的第一个条目" "first-online-update"
 # 编辑 content/posts/first-online-update.md，把 draft 改为 false
 npm run publish -- "验证自动部署"
 ```
@@ -164,7 +164,7 @@ npm run publish -- "验证自动部署"
 
 ```text
 livebook/
-├── content/posts/          # 每一期 Markdown（写在这里）
+├── content/posts/          # 每个条目的 Markdown（写在这里）
 ├── docs/editorial-style.md  # 编辑规范（写作前必读）
 ├── AGENTS.md               # 给协作者的写作与发布约定
 ├── public/                 # favicon、OG 图、logo.png、可公开访问的图片

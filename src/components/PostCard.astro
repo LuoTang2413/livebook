@@ -21,7 +21,7 @@ const { title, summary, tags, date } = post.data;
 const url = postPath(post);
 const no = issueNo(index, total);
 const accent = accentOf(post, index);
-const caption = tags.slice(0, 2).join(' · ') || '每一期，都是新的。';
+const caption = tags.slice(0, 2).join(' · ') || '每一个条目，都值得翻一翻。';
 const search = [title, summary, ...tags, isoDate(date)].join(' ').toLowerCase();
 ---
 

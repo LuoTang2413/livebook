@@ -7,14 +7,14 @@ const tickerPosts = posts.slice(0, 4);
 const path = Astro.url.pathname;
 
 const links = [
-  { href: '/', label: '更新', active: path === '/' || path.startsWith('/posts') },
-  { href: '/archive/', label: '归档', active: path.startsWith('/archive') },
+  { href: '/', label: '导航', active: path === '/' || path.startsWith('/posts') },
+  { href: '/topics/', label: '主题', active: path.startsWith('/topics') },
   { href: '/about/', label: '关于', active: path.startsWith('/about') },
 ];
 ---
 
 <header class="site-head">
-  <div class="ticker" aria-label="最新更新">
+  <div class="ticker" aria-label="最新收录">
     <span class="ticker__tag"><i class="ticker__pulse" aria-hidden="true"></i>LIVE</span>
     <div class="ticker__viewport">
       <div class="ticker__track">
@@ -33,7 +33,7 @@ const links = [
         }
       </div>
     </div>
-    <span class="ticker__meta">共 {posts.length} 期 · {siteConfig.edition}</span>
+    <span class="ticker__meta">共 {posts.length} 个条目 · {siteConfig.edition}</span>
   </div>
 
   <div class="wrap masthead">
@@ -41,7 +41,7 @@ const links = [
       <span class="brand__mark">{siteConfig.name}</span>
       <span class="brand__sub">
         <span class="brand__en">{siteConfig.nameEn}</span>
-        <span>持续更新 · EST. {siteConfig.founded}</span>
+        <span>持续收录 · EST. {siteConfig.founded}</span>
       </span>
     </a>
 

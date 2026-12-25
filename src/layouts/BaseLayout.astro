@@ -42,7 +42,7 @@ const pageTitle = title
 
 const canonical = new URL(Astro.url.pathname, siteBase).href;
 const ogImage = new URL('/og.png', siteBase).href;
-const ogImageAlt = `${siteConfig.name} ${siteConfig.nameEn}：把每一次更新，印成今天的头版。`;
+const ogImageAlt = `${siteConfig.name} ${siteConfig.nameEn}：${siteConfig.tagline}。`;
 const structuredData = JSON.stringify(buildStructuredData(siteOrigin, jsonLd)).replace(/</g, '\\u003c');
 const googleSiteVerification =
   process.env.GOOGLE_SITE_VERIFICATION || import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;

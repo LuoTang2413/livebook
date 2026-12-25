@@ -17,15 +17,15 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     `- 首页：${origin}/`,
     `- 语言：${siteConfig.locale}`,
-    `- 更新：共 ${posts.length} 期${latest ? `，最新一期 ${isoDate(latest.data.date)}` : ''}`,
+    `- 收录：共 ${posts.length} 个条目${latest ? `，最新收录 ${isoDate(latest.data.date)}` : ''}`,
     `- 主题索引：${origin}/topics/`,
     `- 归档：${origin}/archive/`,
     `- 关于：${origin}/about/`,
     `- RSS：${origin}/rss.xml`,
     `- 站点地图：${origin}/sitemap-index.xml`,
-    `- 全部文章 Markdown：${origin}/llms-full.txt`,
+    `- 全部条目 Markdown：${origin}/llms-full.txt`,
     '',
-    '## 文章',
+    '## 条目',
     '',
     ...posts.map((post) => {
       const url = absoluteUrl(origin, postPath(post));

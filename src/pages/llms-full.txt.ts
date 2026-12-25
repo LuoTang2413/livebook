@@ -8,12 +8,12 @@ export const GET: APIRoute = async ({ site }) => {
   const posts = await getPublishedPosts();
 
   const head = [
-    `# ${siteConfig.name} ${siteConfig.nameEn} · 全部文章`,
+    `# ${siteConfig.name} ${siteConfig.nameEn} · 全部条目`,
     '',
     `> ${siteConfig.description}`,
     '',
     `- 首页：${origin}/`,
-    `- 文章总数：${posts.length}`,
+    `- 条目总数：${posts.length}`,
     `- 精简索引：${origin}/llms.txt`,
     `- 说明：以下每篇依次为标题、链接、日期、标签、摘要与正文；正文为 Markdown，可能包含文章内的内嵌 HTML。`,
     '',

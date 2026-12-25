@@ -12,9 +12,9 @@ export const siteUrl = (
 export const siteConfig = {
   name: '活页',
   nameEn: 'Livebook',
-  tagline: '一个长在文件夹里的发布站',
+  tagline: '一个长在文件夹里的导航站',
   description:
-    '把每一次更新，印成今天的头版。往文件夹里放一篇 Markdown，推送到 GitHub，Vercel 就会把新一期自动送到这里。',
+    '把散落在文件夹里的工具、资料与文章，收进一张可搜索、可筛选的导航。每一个条目都保留一页完整的详情，推送到 GitHub 后自动上线。',
   author: '活页编辑部',
   locale: 'zh-CN',
   edition: 'VOL. 01',

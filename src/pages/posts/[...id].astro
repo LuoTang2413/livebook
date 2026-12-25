@@ -42,14 +42,14 @@ const older = index < posts.length - 1 ? posts[index + 1] : null;
 const related = relatedPosts(posts, post, 3);
 const no = issueNo(index, total);
 const accent = accentOf(post, index);
-const coverCaption = tags.slice(0, 2).join(' · ') || '每一期，都是新的。';
+const coverCaption = tags.slice(0, 2).join(' · ') || '每一个条目，都值得翻一翻。';
 const toc = headings.filter((heading) => heading.depth >= 2 && heading.depth <= 3);
 const origin = (Astro.site ?? Astro.url).origin;
 const structuredData = [
   articleStructuredData(post, origin),
   breadcrumbStructuredData(origin, [
     { name: '首页', path: '/' },
-    { name: '归档', path: '/archive/' },
+    { name: '导航', path: '/#directory' },
     { name: title, path: postPath(post) },
   ]),
 ];
@@ -68,7 +68,7 @@ const modified = updated ?? date;
 >
   <article class="article" data-article>
     <div class="wrap">
-      <a class="back-link" href="/#updates"><span aria-hidden="true">←</span> 返回更新索引</a>
+      <a class="back-link" href="/#directory"><span aria-hidden="true">←</span> 返回导航目录</a>
 
       <header class="article-head">
         <div class="article-meta">
