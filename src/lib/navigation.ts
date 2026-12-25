@@ -23,7 +23,7 @@ export interface NavGroup extends NavCategory {
   entries: NavEntry[];
 }
 
-/** 导航站的九个固定分类；未归类的条目会落到“新近收录”，不会阻塞发布。 */
+/** 导航站的十个固定分类；未归类的条目会落到“新近收录”，不会阻塞发布。 */
 export const NAV_CATEGORIES: NavCategory[] = [
   {
     id: 'ai',
@@ -52,6 +52,13 @@ export const NAV_CATEGORIES: NavCategory[] = [
     en: 'UTILITY & TINKER',
     description: '省掉重复操作的小工具，以及一些值得围观的硬件与网络实验。',
     accent: 'ink',
+  },
+  {
+    id: 'system',
+    name: '系统与安全',
+    en: 'SYSTEM & SECURITY',
+    description: '清理磁盘、维护 Windows 与检查本机网络的工具。',
+    accent: 'cobalt',
   },
   {
     id: 'academic',
@@ -98,8 +105,9 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 57 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 59 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
+  'transitions-dev': 'ai',
   'locavatar': 'ai',
   'versailles': 'ai',
   'zoes': 'ai',
@@ -130,7 +138,8 @@ const CATEGORY_BY_SLUG: Record<string, string> = {
   'darkline-pdf-editor': 'utility',
   'alltoall-format-converter': 'utility',
   'galaxy-downloader': 'utility',
-  'ecapture-website': 'utility',
+  'ecapture-website': 'system',
+  'lightc': 'system',
   'oppo-pad-mini-macos': 'utility',
 
   'algebrica': 'academic',
