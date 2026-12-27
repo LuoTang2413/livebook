@@ -105,8 +105,9 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 61 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 62 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
+  'openmaic': 'academic',
   'subgraft': 'system',
   'moect': 'system',
   'transitions-dev': 'ai',
