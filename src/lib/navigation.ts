@@ -105,8 +105,9 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 70 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 71 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
+  'launchpad-revived': 'system',
   'singularity-index': 'reading',
   'free-shelf-ai-engineers': 'academic',
   'grimage-carotenoids-claim-check': 'reading',
