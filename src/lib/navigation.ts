@@ -105,8 +105,9 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 80 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 81 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
+  'cs2680': 'academic',
   'novip-campus-toolbox': 'utility',
   'burger-compress': 'visual',
   'puretools': 'system',
