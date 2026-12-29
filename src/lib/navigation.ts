@@ -105,8 +105,9 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 76 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 77 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
+  'hapnext': 'system',
   'chunjing-app': 'system',
   'zhuangit-pc-reinstall-guide': 'system',
   'china-textbook-new': 'academic',
