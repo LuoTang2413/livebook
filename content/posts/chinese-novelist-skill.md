@@ -1,6 +1,6 @@
 ---
 title: "chinese-novelist-skill：Agent 小说创作"
-summary: "chinese-novelist-skill 是一个 MIT 许可的中文长篇小说创作技能：以三层问答确定题材、人物与章节规格，再由 Agent 按大纲逐章写作。项目支持偏好记忆、中断续写、串行或子 Agent 并行写作，以及脚本校验与最多三轮修复。"
+summary: "chinese-novelist-skill 是一个 MIT 许可的中文长篇小说创作技能：以三层问答确定题材、人物与章节规格，再由 Agent 按大纲逐章写作。项目支持偏好记忆、中断续写、串行或子 Agent 并行写作，以及脚本校验与最多三轮修复；写作指南将标准章节定为 3,000–5,000 字，并单列开头技巧与结尾钩子。"
 date: 2026-12-24T22:45:00+08:00
 tags: ["AI", "写作", "开源"]
 accent: "ember"
@@ -8,7 +8,7 @@ pinned: false
 draft: false
 ---
 
-chinese-novelist-skill 是一个面向 Agent 的中文小说创作技能，仓库位于 github.com/PenglongHuang/chinese-novelist-skill。它由一份入口技能说明、分阶段流程文档、写作指南和 Node.js 脚本组成；截至 2026 年 12 月 24 日，项目采用 MIT 许可证，最新版本为 v2.4.0（2026-11-24）。
+chinese-novelist-skill 是一个面向 Agent 的中文小说创作技能，仓库位于 github.com/PenglongHuang/chinese-novelist-skill。它由一份入口技能说明、分阶段流程文档、写作指南和 Node.js 脚本组成；截至 2026 年 12 月 31 日，项目采用 MIT 许可证，最新版本仍为 v2.4.0（2026-11-24）。
 
 仓库简介将其定位为「AI 写小说：从零生成 10–50 章完整中文小说」的技能，强调三层问答、创作记忆、悬念钩子与自动校验。它本身不包含模型权重，写作由宿主 Agent 调用其模型完成，因此生成效果与宿主工具、所选模型及当前上下文长度都有关系。
 
@@ -16,7 +16,7 @@ chinese-novelist-skill 是一个面向 Agent 的中文小说创作技能，仓�
 
 chinese-novelist-skill 以 `SKILL.md` 作为入口，按需读取 `references/flows/` 中的初始化、问答、规划、写作和校验流程，以及 `references/guides/` 里的章节、人物、对话、悬念与结构指南。项目同时提供 `scripts/writing/` 下的写作计划与字数脚本，以及 `scripts/visual/` 下的本地「小说书房」和审读报告。
 
-GitHub API 在 2026 年 12 月 24 日的统计显示，仓库有 6,690 stars、897 forks、16 位 watchers 和 10 个未关闭 issue；默认分支为 `master`，语言标记为 JavaScript，贡献者 3 人，创建于 2026-01-25，最近一次推送为 2026-12-19。最新一次提交是合并 #68 的文档改动，内容为更换交流群二维码；最新 Release 为 v2.4.0，发布于 2026-11-24，属于「本地小说书房与审读报告」版本。
+GitHub API 在 2026 年 12 月 31 日的统计显示，仓库有 6,887 stars、917 forks 和 10 个未关闭 issue；默认分支为 `master`，语言标记为 JavaScript，贡献者 3 人，创建于 2026-01-25，最近一次推送为 2026-12-27。最新一次提交是合并 #72 的文档改动，内容为更换过期的微信群二维码；最新 Release 仍为 v2.4.0，发布于 2026-11-24，属于「本地小说书房与审读报告」版本。
 
 项目的安装方式写在 README 中：
 
@@ -33,6 +33,12 @@ npx skills add PenglongHuang/chinese-novelist-skill
 第二阶段由 Agent 创建项目目录、人物档案、章节大纲、文风基准、章节摘要文件与 `02-写作计划.json`，随后展示规划摘要并等待确认。确认规划后，还要在「逐章串行」「子 Agent 并行」「Agent Teams」之间选择写作模式。也就是说，自动化真正开始于规划确认之后：第三阶段逐章写作默认不中断、不逐章询问，第四阶段校验与修复同样不要求用户确认。
 
 输出项目默认位于当前工作目录的 `.chinese-novelist/`，每个作品包含 `01-大纲.md`、`00-人物档案.md`、`02-写作计划.json`、`03-文风基准.md`、`99-章节摘要.md` 与各章正文文件。写作计划以 JSON 记录每章状态、字数、是否达标与修复次数，是续写、并行和校验的共同状态来源。
+
+## 章节规格、开头与钩子
+
+`references/guides/chapter-guide.md` 将「标准章节」列为 3,000–5,000 字，同时列出短章节（2,000–3,000 字）与长章节（5,000–7,000 字）。因此，3,000–5,000 字是标准章节的建议区间，并非全书每章的硬性限制；实际校验使用的字数下限来自用户在规划阶段确认的 `minWordsPerChapter`，缺省值为 3000。
+
+指南把开头与结尾钩子列为章节写作重点，并另设 `hook-techniques.md` 整理十种开头技巧与十三种结尾钩子。它主张开头尽早给出继续阅读的理由、结尾留下能推动下一章的悬念，同时提醒这些技巧可按题材与章节用途选择，不必每章套用同一种模板。这些是写作建议，不由自动校验脚本评分。
 
 ## 写作阶段的三种模式
 
@@ -64,7 +70,7 @@ v2.4.0 新增的审读报告提供另一层机械比对，包括节奏突变、�
 
 - **运行环境**：宿主 Agent 需要支持 Agent Skill 的安装与文件读写；小说书房与校验脚本使用 Node.js，SKILL.md 标注书房需要 Node.js 16 及以上。小说书房默认监听本机 5112 端口，第三阶段起自动启动，界面只读，随文件变化更新。
 - **并行能力**：子 Agent 并行与 Agent Teams 依赖宿主是否提供子 Agent、任务队列或成员通信能力；Agent Teams 在规划确认后仍需用户手动开启。没有对应能力时只能使用串行或回退模式。
-- **已知问题**：v2.4.0 的发布说明记录了一个已知问题：`--detach --port 0` 组合会误报后台启动超时，后台模式应指定具体端口。截至 2026-12-24，仓库有 10 个未关闭 issue，其中 #65 是一项安全建议，提出为 `chapter-state.mjs` 的路径参数增加校验（CWE-22）；该 issue 尚未关闭，本文未独立评估其可利用性。
+- **已知问题**：v2.4.0 的发布说明记录了一个已知问题：`--detach --port 0` 组合会误报后台启动超时，后台模式应指定具体端口。截至 2026-12-31，仓库有 10 个未关闭 issue，其中 #65 是一项安全建议，提出为 `chapter-state.mjs` 的路径参数增加校验（CWE-22）；该 issue 尚未关闭，本文未独立评估其可利用性。
 - **质量边界**：流程提供的是规划、写作与校验框架，不承诺生成小说的文学质量，也不保证长篇中的人物与伏笔始终一致。项目的偏好记忆、摘要和审读报告只能降低漂移风险。
 - **许可与商业化**：代码采用 MIT 许可证。README 含 Infistar.cc 的赞助商内容与推广链接，这不影响项目的开源许可，也不代表本文推荐该服务。
 
@@ -73,6 +79,8 @@ v2.4.0 新增的审读报告提供另一层机械比对，包括节奏突变、�
 - 仓库：https://github.com/PenglongHuang/chinese-novelist-skill
 - 最新 Release（v2.4.0）：https://github.com/PenglongHuang/chinese-novelist-skill/releases/tag/v2.4.0
 - 技能入口：https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/SKILL.md
+- 章节写作指南：https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/references/guides/chapter-guide.md
+- 钩子技巧：https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/references/guides/hook-techniques.md
 - 写作流程：https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/references/flows/phase3-writing.md
 - 校验流程：https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/references/flows/phase4-validation.md
 - 路线图：https://github.com/PenglongHuang/chinese-novelist-skill/blob/master/ROADMAP.md
@@ -80,4 +88,4 @@ v2.4.0 新增的审读报告提供另一层机械比对，包括节奏突变、�
 
 ## 来源说明
 
-本文依据 chinese-novelist-skill 仓库的 README、SKILL.md、`references/flows/` 流程文档、写作脚本、v2.4.0 与 v2.3.2 Release 说明、ROADMAP、公开 issue 与 GitHub API 数据撰写，资料截至 2026 年 12 月 24 日；版本以 v2.4.0 为参照。本次未安装或运行该技能，未用它生成小说，也未验证各宿主上的并行与 Agent Teams 行为；功能范围、兼容性与项目状态可能变化，请以官方最新信息为准。
+本文依据 chinese-novelist-skill 仓库的 README、SKILL.md、`references/flows/` 流程文档、`references/guides/` 中的写作指南与钩子技巧、写作脚本、v2.4.0 与 v2.3.2 Release 说明、ROADMAP、公开 issue 与 GitHub API 数据撰写，资料截至 2026 年 12 月 31 日；版本以 v2.4.0 为参照。本次未安装或运行该技能，未用它生成小说，也未验证各宿主上的并行与 Agent Teams 行为；功能范围、兼容性与项目状态可能变化，请以官方最新信息为准。
