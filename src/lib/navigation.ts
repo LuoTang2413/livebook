@@ -105,8 +105,9 @@ const FALLBACK_CATEGORY: NavCategory = {
   accent: 'ember',
 };
 
-/** 当前 87 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
+/** 当前 88 个条目的人工分类；新文章未列出时自动进入“新近收录”。 */
 const CATEGORY_BY_SLUG: Record<string, string> = {
+  'antoubox': 'utility',
   'thisnick': 'reading',
   'search-entry-directory': 'utility',
   'translate-book': 'ai',
